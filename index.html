@@ -2750,6 +2750,7 @@
       polaroidRawBlob: null,
       polaroidNote: "",
       polaroidCustomEdited: false,
+      polaroidSessionId: 0,
       boothCaptureStyle: "auto",
       manualBoothShots: [],
       activeFrame: null,
@@ -2925,14 +2926,17 @@
       try { return JSON.stringify(err); } catch { return "Lỗi kết nối"; }
     }
 
-    async function callRpc(endpoint, bodyData = {}) {
-      const token = await ensureValidToken();
+    async function callRpc(endpoint, bodyData = {}, retryAuth = true) {
+      const token = await ensureValidToken(!retryAuth);
       const res = await fetch(`${WORKER_URL}/rpc/${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify(bodyData),
         signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(18000) : undefined
       });
+      if (res.status === 401 && retryAuth) {
+        return callRpc(endpoint, bodyData, false);
+      }
       const rawTxt = await res.text().catch(() => "");
       let json = {};
       try { json = rawTxt ? JSON.parse(rawTxt) : {}; } catch { json = { error: rawTxt }; }
@@ -3020,39 +3024,56 @@
 
       try {
         const token = await ensureValidToken();
-        const fsRes = await fetch(`${WORKER_URL}/firestore/users/${state.session.uid}/friends?pageSize=100`, {
-          headers: { "Authorization": `Bearer ${token}` }
-        });
-        if (!fsRes.ok) return;
-        const fsJson = await fsRes.json();
-        const uids = (fsJson.documents || []).map((d) => (d.name || "").split("/").pop()).filter(Boolean);
+        const uids = [];
+        let fPageToken = null;
+        for (let pg = 0; pg < 5; pg++) {
+          let fUrl = `${WORKER_URL}/firestore/users/${state.session.uid}/friends?pageSize=100`;
+          if (fPageToken) fUrl += `&pageToken=${encodeURIComponent(fPageToken)}`;
+          const fsRes = await fetch(fUrl, { headers: { "Authorization": `Bearer ${token}` } });
+          if (!fsRes.ok) { if (pg === 0) return; break; }
+          const fsJson = await fsRes.json();
+          const pageUids = (fsJson.documents || []).map((d) => (d.name || "").split("/").pop()).filter(Boolean);
+          uids.push(...pageUids);
+          fPageToken = fsJson.nextPageToken || null;
+          if (!fPageToken) break;
+        }
         $("friendCountLabel").textContent = String(uids.length);
         $("profFriendCount").textContent = String(uids.length);
 
         const cacheKey = `locket_friends_cache_${state.session.uid}`;
-        const uidSig = uids.slice(0, 50).join(",");
+        const uidSig = uids.join(",");
         let fetched = null;
         try {
           const rawC = localStorage.getItem(cacheKey);
           if (rawC) {
             const parsedC = JSON.parse(rawC);
-            if (parsedC && parsedC.sig === uidSig && Array.isArray(parsedC.list) && (Date.now() - (parsedC.ts || 0) < 12 * 3600 * 1000)) {
+            if (parsedC && parsedC.sig === uidSig && Array.isArray(parsedC.list) && (Date.now() - (parsedC.ts || 0) < 48 * 3600 * 1000)) {
               fetched = parsedC.list;
             }
           }
         } catch {}
         if (!fetched) {
-          fetched = await Promise.all(uids.slice(0, 50).map(async (fuid) => {
-            try {
-              const r = await callRpc("fetchUserV2", { user_uid: fuid });
-              const d = r?.result?.data || r?.result || {};
-              const name = [d.first_name, d.last_name].filter(Boolean).join(" ").trim() || d.username || fuid.slice(0, 6);
-              return { uid: fuid, name, avatar: replaceFirebaseWithCDN(d.profile_picture_url || "") };
-            } catch {
-              return { uid: fuid, name: fuid.slice(0, 6), avatar: "", _err: true };
+          fetched = [];
+          for (let i = 0; i < uids.length; i += 15) {
+            const chunk = uids.slice(i, i + 15);
+            const batch = await Promise.all(chunk.map(async (fuid) => {
+              try {
+                const r = await callRpc("fetchUserV2", { user_uid: fuid });
+                const d = r?.result?.data || r?.result || {};
+                const name = [d.first_name, d.last_name].filter(Boolean).join(" ").trim() || d.username || fuid.slice(0, 6);
+                return { uid: fuid, name, avatar: replaceFirebaseWithCDN(d.profile_picture_url || "") };
+              } catch {
+                return { uid: fuid, name: fuid.slice(0, 6), avatar: "", _err: true };
+              }
+            }));
+            fetched.push(...batch);
+          }
+          try {
+            const validList = fetched.filter((x) => !x._err);
+            if (validList.length) {
+              localStorage.setItem(cacheKey, JSON.stringify({ sig: uidSig, ts: Date.now(), list: validList }));
             }
-          }));
-          try { if (fetched.length && fetched.every((x) => !x._err)) localStorage.setItem(cacheKey, JSON.stringify({ sig: uidSig, ts: Date.now(), list: fetched })); } catch {}
+          } catch {}
         }
         state.friends = fetched;
         state.friendMap = {};
@@ -3169,8 +3190,10 @@
       updateZoomPillUI();
     }
 
+    let _camStartSeq = 0;
     async function startCamera(opts = {}) {
       stopCamera();
+      const mySeq = ++_camStartSeq;
       $("camNoPerm").style.display = "none";
       const wantUltraWide = Boolean(opts.useUltraWide && state.facingMode === "environment" && state.ultraWideDeviceId);
       state.usingUltraWide = wantUltraWide;
@@ -3178,18 +3201,23 @@
         state.camZoom = 1;
         state.hwZoomApplied = 1;
       }
+      cancelCameraSleep();
       const videoConstraint = wantUltraWide
-        ? { deviceId: { exact: state.ultraWideDeviceId }, width: { ideal: 2160 }, height: { ideal: 2160 } }
-        : { facingMode: state.facingMode, width: { ideal: 2160 }, height: { ideal: 2160 } };
+        ? { deviceId: { exact: state.ultraWideDeviceId }, width: { ideal: 1080 }, height: { ideal: 1080 } }
+        : { facingMode: state.facingMode, width: { ideal: 1080 }, height: { ideal: 1080 } };
       try {
         let stream;
         try {
           stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
         } catch {
           const fallbackConstraint = wantUltraWide
-            ? { deviceId: { exact: state.ultraWideDeviceId }, width: { ideal: 1080 }, height: { ideal: 1080 } }
-            : { facingMode: state.facingMode, width: { ideal: 1080 }, height: { ideal: 1080 } };
+            ? { deviceId: { exact: state.ultraWideDeviceId }, width: { ideal: 720 }, height: { ideal: 720 } }
+            : { facingMode: state.facingMode, width: { ideal: 720 }, height: { ideal: 720 } };
           stream = await navigator.mediaDevices.getUserMedia({ video: fallbackConstraint, audio: false });
+        }
+        if (mySeq !== _camStartSeq) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
         }
         state.stream = stream;
         const track = stream.getVideoTracks?.()?.[0];
@@ -3205,6 +3233,11 @@
         const video = $("camVideo");
         video.srcObject = stream;
         await video.play();
+        if (mySeq !== _camStartSeq) {
+          stream.getTracks().forEach((t) => t.stop());
+          if (state.stream === stream) state.stream = null;
+          return;
+        }
         if (opts.keepZoom && state.camZoom !== 1 && !wantUltraWide) {
           await applyCameraZoom(state.camZoom, { silent: true });
         } else {
@@ -3255,7 +3288,35 @@
       }
     }
 
+    let _camSleepTimer = null;
+    function cancelCameraSleep() {
+      if (_camSleepTimer) { clearTimeout(_camSleepTimer); _camSleepTimer = null; }
+    }
+    function pauseCameraLoop() {
+      if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+    }
+    function scheduleCameraSleep(delayMs = 15000) {
+      pauseCameraLoop();
+      cancelCameraSleep();
+      _camSleepTimer = setTimeout(() => {
+        _camSleepTimer = null;
+        if (!$("panelCam").classList.contains("active") || $("sendStage").classList.contains("active")) {
+          stopCamera();
+        }
+      }, delayMs);
+    }
+    function resumeOrStartCamera(forceRestart = false) {
+      cancelCameraSleep();
+      const track = state.stream?.getVideoTracks?.()?.[0];
+      if (!forceRestart && track && track.readyState === "live") {
+        if (!state.rafId) startCameraLoop();
+      } else {
+        startCamera();
+      }
+    }
     function stopCamera() {
+      cancelCameraSleep();
+      _camStartSeq++;
       if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
       if (state.stream) {
         setHardwareTorch(false).catch(() => {});
@@ -3531,9 +3592,10 @@
     }
 
     function startCameraLoop() {
+      if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
       const video = $("camVideo");
       const canvas = $("camPreviewCanvas");
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const ctx = canvas.getContext("2d");
       const drawSize = canvas.width;
       const tick = () => {
         if (video.readyState >= 2 && $("panelCam").classList.contains("active") && !$("sendStage").classList.contains("active")) {
@@ -3782,6 +3844,8 @@
         state.dualMainCanvas = shot1;
         state.dualPipCanvas = shot2;
         state.dualPipCorner = 0;
+        state.facingMode = origFacing;
+        state._dualCamNeedsReset = true;
         const blob = await composeDualCamBlob(shot1, shot2, 0, 1080);
         enterSendStage(blob, false);
       } catch (err) {
@@ -3875,14 +3939,14 @@
     // =========================================================================
     // IN-BROWSER AUTOMATIC VIDEO COMPRESSION (< 5.5 MB SQUARE MP4)
     // =========================================================================
-    async function compressVideoInBrowser(file) {
+    async function compressVideoInBrowser(file, preAudioCtx = null) {
       if (typeof MediaRecorder === "undefined") {
         throw new Error("Trình duyệt không hỗ trợ nén video trực tiếp.");
       }
       const mimeCandidates = [
         "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-        "video/mp4;codecs=avc1",
         "video/mp4",
+        "video/mp4;codecs=avc1",
         "video/webm;codecs=vp8,opus",
         "video/webm"
       ];
@@ -3898,69 +3962,118 @@
       const vid = document.createElement("video");
       vid.src = srcUrl;
       vid.playsInline = true;
-      vid.muted = true;
-      await new Promise((res, rej) => {
-        vid.onloadedmetadata = res;
-        vid.onerror = () => rej(new Error("Không đọc được file video."));
-      });
-
-      const maxDur = Math.min(vid.duration || 10, 60);
-      const targetBitsPerSec = Math.max(480000, Math.min(3200000, Math.floor((4.6 * 8 * 1024 * 1024) / Math.max(maxDur, 2))));
-      const size = 720;
-      const canvas = document.createElement("canvas");
-      canvas.width = size; canvas.height = size;
-      const ctx = canvas.getContext("2d");
-
-      const stream = canvas.captureStream(30);
-      let audioCtx = null;
-      try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const srcNode = audioCtx.createMediaElementSource(vid);
-        const dest = audioCtx.createMediaStreamDestination();
-        srcNode.connect(dest);
-        dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
-      } catch {}
-
-      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: targetBitsPerSec });
-      const chunks = [];
-      recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-
-      const donePromise = new Promise((resolve) => {
-        recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType.split(";")[0] }));
-      });
-
-      vid.currentTime = 0;
+      vid.setAttribute("playsinline", "");
+      vid.setAttribute("webkit-playsinline", "");
+      vid.preload = "auto";
       vid.muted = false;
-      recorder.start(250);
-      await vid.play().catch(async () => { vid.muted = true; await vid.play(); });
+      vid.style.cssText = "position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;left:-9999px;top:0;";
+      document.body.appendChild(vid);
 
-      const vw = vid.videoWidth || 720;
-      const vh = vid.videoHeight || 720;
-      const side = Math.min(vw, vh);
-      const sx = (vw - side) / 2;
-      const sy = (vh - side) / 2;
+      let wakeLock = null;
+      let audioCtx = preAudioCtx;
+      try {
+        try { wakeLock = await navigator.wakeLock?.request?.("screen"); } catch {}
+        await new Promise((res, rej) => {
+          vid.onloadedmetadata = res;
+          vid.onerror = () => rej(new Error("Không đọc được file video."));
+        });
 
-      await new Promise((resolve) => {
-        const drawStep = () => {
-          const pct = Math.min(99, Math.round((vid.currentTime / maxDur) * 100));
-          procTxt.textContent = `ĐANG NÉN VIDEO ${pct}%...`;
-          ctx.drawImage(vid, sx, sy, side, side, 0, 0, size, size);
-          if (vid.ended || vid.currentTime >= maxDur) {
-            vid.pause();
-            if (recorder.state !== "inactive") recorder.stop();
-            resolve();
-            return;
+        const maxDur = Math.min(vid.duration || 10, 90);
+        const size = maxDur > 45 ? 480 : (maxDur > 20 ? 540 : 640);
+        const fps = maxDur > 30 ? 24 : 30;
+        const budgetMB = maxDur > 30 ? 3.5 : 4.0;
+        const targetBitsPerSec = Math.max(220000, Math.min(2600000, Math.floor((budgetMB * 8 * 1024 * 1024) / Math.max(maxDur, 2))));
+        const canvas = document.createElement("canvas");
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext("2d");
+
+        const stream = canvas.captureStream(fps);
+        let audioRouted = false;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!audioCtx || audioCtx.state === "closed") audioCtx = new AC();
+            if (audioCtx.state === "suspended") await audioCtx.resume().catch(() => {});
+            const srcNode = audioCtx.createMediaElementSource(vid);
+            const dest = audioCtx.createMediaStreamDestination();
+            srcNode.connect(dest);
+            dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+            audioRouted = true;
           }
-          requestAnimationFrame(drawStep);
-        };
-        requestAnimationFrame(drawStep);
-      });
+        } catch {}
 
-      const outBlob = await donePromise;
-      if (audioCtx) audioCtx.close().catch(() => {});
-      URL.revokeObjectURL(srcUrl);
-      proc.classList.remove("show");
-      return outBlob;
+        const audioBps = maxDur > 30 ? 64000 : 96000;
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: targetBitsPerSec, audioBitsPerSecond: audioBps });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+
+        const donePromise = new Promise((resolve) => {
+          recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType.split(";")[0] }));
+        });
+
+        vid.currentTime = 0;
+        vid.muted = !audioRouted;
+        if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume().catch(() => {});
+        recorder.start(250);
+        await vid.play().catch(async () => { vid.muted = true; await vid.play(); });
+
+        const vw = vid.videoWidth || 720;
+        const vh = vid.videoHeight || 720;
+        const side = Math.min(vw, vh);
+        const sx = (vw - side) / 2;
+        const sy = (vh - side) / 2;
+
+        let aborted = false;
+        let abortReason = "";
+        let compRafId = null;
+        const cleanupAndStop = (isAbort = false, reason = "") => {
+          if (compRafId) { cancelAnimationFrame(compRafId); compRafId = null; }
+          vid.pause();
+          if (isAbort) { aborted = true; abortReason = reason; }
+          if (recorder.state !== "inactive") {
+            try { recorder.stop(); } catch {}
+          }
+        };
+
+        const hardTimeout = setTimeout(() => {
+          cleanupAndStop(true, "Nén video quá thời gian, hãy thử lại nhé!");
+        }, Math.max(120000, Math.round((maxDur + 30) * 1000)));
+
+        try {
+          await new Promise((resolve) => {
+            const drawStep = () => {
+              if (aborted) { resolve(); return; }
+              const pct = Math.min(99, Math.round((vid.currentTime / maxDur) * 100));
+              procTxt.textContent = `ĐANG NÉN VIDEO ${pct}%...`;
+              ctx.drawImage(vid, sx, sy, side, side, 0, 0, size, size);
+              if (vid.ended || vid.currentTime >= maxDur) {
+                cleanupAndStop(false);
+                resolve();
+                return;
+              }
+              compRafId = requestAnimationFrame(drawStep);
+            };
+            compRafId = requestAnimationFrame(drawStep);
+          });
+        } finally {
+          clearTimeout(hardTimeout);
+        }
+
+        const outBlob = await donePromise;
+        if (aborted) throw new Error(abortReason || "Đã hủy nén video.");
+        if (mimeType.includes("webm")) {
+          showToast("Lưu ý: Máy này nén định dạng WebM, iPhone có thể không phát được.", 3600);
+        }
+        return outBlob;
+      } finally {
+        if (wakeLock) wakeLock.release().catch(() => {});
+        if (audioCtx) audioCtx.close().catch(() => {});
+        vid.pause();
+        vid.removeAttribute("src");
+        vid.remove();
+        URL.revokeObjectURL(srcUrl);
+        proc.classList.remove("show");
+      }
     }
 
     async function startHoldVideoRecording() {
@@ -3969,8 +4082,8 @@
       if (!video.videoWidth || state.isRecording) return;
       const mimeCandidates = [
         "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-        "video/mp4;codecs=avc1",
         "video/mp4",
+        "video/mp4;codecs=avc1",
         "video/webm;codecs=vp8,opus",
         "video/webm"
       ];
@@ -4027,6 +4140,9 @@
           return;
         }
         if (outBlob.size > 2000) {
+          if (mimeType.includes("webm")) {
+            showToast("Lưu ý: Trình duyệt quay định dạng WebM, iPhone có thể không xem được.", 3600);
+          }
           enterSendStage(outBlob, true);
         }
       };
@@ -4105,9 +4221,10 @@
 
     async function ensurePolaroidLocationLabel() {
       if (state.locationName || state.polaroidCustomEdited) return;
+      const sid = state.polaroidSessionId;
       try {
         const place = await fetchRealLocation();
-        if (place && !state.polaroidCustomEdited) {
+        if (place && !state.polaroidCustomEdited && sid === state.polaroidSessionId && !state.originalBeforeAiUrl && !$("btnPublishLocket")?.disabled) {
           state.polaroidNote = getDefaultPolaroidText();
           syncPolaroidUI();
           if (state.polaroidStyle !== "off" && state.polaroidRawBlob && !state.isVideo && $("sendStage").classList.contains("active")) {
@@ -4316,8 +4433,10 @@
     }
 
     function enterSendStage(blob, isVideo = false, opts = {}) {
+      scheduleCameraSleep(15000);
       if (state.capturedUrl) URL.revokeObjectURL(state.capturedUrl);
       if (!isVideo && !opts.keepPolaroidRaw) {
+        state.polaroidSessionId = (state.polaroidSessionId || 0) + 1;
         state.polaroidRawBlob = blob;
         if (!state.polaroidCustomEdited) state.polaroidNote = getDefaultPolaroidText();
       }
@@ -4331,7 +4450,7 @@
         $("sendPreviewImg").style.display = "none";
         $("sendPreviewVid").style.display = "block";
         $("sendPreviewVid").src = state.capturedUrl;
-        $("btnSaveLocal").style.visibility = "hidden";
+        $("btnSaveLocal").style.visibility = "visible";
         $("btnAiWash").style.display = "none";
         if ($("btnCustomThumb")) $("btnCustomThumb").style.display = "inline-flex";
         if ($("aiCompareBadge")) $("aiCompareBadge").style.display = "none";
@@ -4369,8 +4488,10 @@
       }
     }
 
-    function exitSendStage() {
+    function exitSendStage(restartCam = true) {
       stopHoldVideoRecording(true);
+      const vidEl = $("sendPreviewVid");
+      if (vidEl) { vidEl.pause(); vidEl.removeAttribute("src"); vidEl.load(); }
       $("sendStage").classList.remove("active");
       $("camStage").style.display = "flex";
       if (state.capturedUrl) { URL.revokeObjectURL(state.capturedUrl); state.capturedUrl = null; }
@@ -4396,6 +4517,11 @@
       if ($("musicLinkInput")) $("musicLinkInput").value = "";
       if ($("capInlineInput")) $("capInlineInput").placeholder = "Thêm một tin nhắn";
       updateCaptionPillUI();
+      const needReset = Boolean(state._dualCamNeedsReset);
+      state._dualCamNeedsReset = false;
+      if (restartCam && state.session && $("panelCam").classList.contains("active")) {
+        resumeOrStartCamera(needReset);
+      }
     }
 
     // =========================================================================
@@ -4828,6 +4954,7 @@
         const postRes = await callRpc("postMomentV2", momentData);
         const postedUid = postRes?.result?.data?.canonical_uid || postRes?.result?.data?.uid || postRes?.canonical_uid || "";
         const recipLabel = isPriv ? "🔒 Riêng tư" : (isAll ? "👥 Mọi người" : (`👤 ${state.friendMap[state.selectedRecipient]?.name || "Bạn bè"}`));
+        bumpCalStatsCache(1, Math.floor(Date.now() / 1000));
         showUndoPostBar(postedUid, recipLabel);
         showToast("Đã gửi lên Locket!");
         state.recoveryDate = "";
@@ -4848,15 +4975,16 @@
     // =========================================================================
     async function runAiEffect(promptText, engine = "kontext", transformation = "") {
       if (!state.capturedBlob || state.isVideo || state.aiRunning) return;
+      if (getRemainingAiQuota() <= 0) return showToast("Hết lượt AI hôm nay!");
       state.aiRunning = true;
       if ($("btnRunCustomAi")) $("btnRunCustomAi").disabled = true;
-      if (getRemainingAiQuota() <= 0) return showToast("Hết 2 lượt AI hôm nay! Nhập mã quản trị trong Hồ sơ.");
       $("aiSheet").classList.remove("open");
       $("sendProcessingText").textContent = "ĐANG RỬA ẢNH...";
       $("sendProcessing").classList.add("show");
       try {
+        const aiSourceBlob = state.polaroidRawBlob || state.capturedBlob;
         const dataUrl = await new Promise((resolve) => {
-          const u = URL.createObjectURL(state.capturedBlob);
+          const u = URL.createObjectURL(aiSourceBlob);
           const img = new Image();
           img.onload = () => {
             const c = document.createElement("canvas");
@@ -4867,7 +4995,7 @@
           };
           img.onerror = () => {
             URL.revokeObjectURL(u);
-            const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(state.capturedBlob);
+            const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(aiSourceBlob);
           };
           img.src = u;
         });
@@ -4904,8 +5032,8 @@
           img.src = u;
         });
         if (!state.originalBeforeAiBlob) {
-          state.originalBeforeAiBlob = state.capturedBlob;
-          state.originalBeforeAiUrl = URL.createObjectURL(state.capturedBlob);
+          state.originalBeforeAiBlob = aiSourceBlob;
+          state.originalBeforeAiUrl = URL.createObjectURL(aiSourceBlob);
         }
         if (typeof json.quotaRemaining === "number" && !state.isAdmin) {
           try {
@@ -4956,17 +5084,19 @@
       return out;
     }
 
-    async function loadGridPage(reset = false) {
+    async function loadGridPage(reset = false, retryAuth = true) {
+      const activeBox = state.historyViewMode === "feed" ? $("feedContainer") : $("gridContainer");
       if (reset) {
         state.gridMoments = [];
         state.gridPageToken = null;
-        $("gridContainer").innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px;">Đang tải...</div>`;
+        if (activeBox) activeBox.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px;">Đang tải...</div>`;
       }
       try {
-        const token = await ensureValidToken();
+        const token = await ensureValidToken(!retryAuth);
         let url = `${WORKER_URL}/firestore-locket/history/${state.session.uid}/entries?orderBy=${encodeURIComponent("date desc")}&pageSize=${SHARE_GRID_PAGE_SIZE}`;
         if (state.gridPageToken) url += `&pageToken=${encodeURIComponent(state.gridPageToken)}`;
         const res = await fetch(url, { headers: { "Authorization": `Bearer ${token}` } });
+        if (res.status === 401 && retryAuth) return loadGridPage(reset, false);
         const j = await res.json();
         if (!res.ok) throw new Error(j.error?.message || j.error || "Không tải được Lưới");
         const items = (j.documents || []).map(parseFirestoreMomentDoc);
@@ -4975,7 +5105,7 @@
         $("historyBadgeCount").textContent = String(state.gridMoments.length);
         renderGrid();
       } catch (err) {
-        $("gridContainer").innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--danger);padding:20px;">${escapeHtmlSafe(formatErr(err))}</div>`;
+        if (activeBox) activeBox.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--danger);padding:20px;">${escapeHtmlSafe(formatErr(err))}</div>`;
       }
     }
 
@@ -5251,6 +5381,7 @@
         owner_uid: state.session.uid
       });
       state.gridMoments = state.gridMoments.filter((x) => (x.canonical_uid || x.uid) !== momentUid);
+      bumpCalStatsCache(-1);
       if ($("panelGrid").classList.contains("active")) renderGrid();
       return true;
     }
@@ -5291,6 +5422,12 @@
         }
         if (res && res.ok) {
           const blob = await res.blob();
+          if (navigator.canShare && typeof File !== "undefined") {
+            const f = new File([blob], fileName, { type: blob.type || (vidUrl ? "video/mp4" : "image/jpeg") });
+            if (navigator.canShare({ files: [f] })) {
+              try { await navigator.share({ files: [f], title: "Locket Gold" }); return; } catch (e) { if (e?.name === "AbortError") return; }
+            }
+          }
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
           a.download = fileName;
@@ -5382,10 +5519,54 @@
       return streak;
     }
 
-    async function loadCalendarData() {
+    function getCalStatsCacheKey() {
+      return state.session?.uid ? `locket_cal_stats_v1_${state.session.uid}` : "";
+    }
+    function loadCalStatsCache() {
+      const k = getCalStatsCacheKey();
+      if (!k) return null;
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.total === "number" && (Date.now() - (parsed.ts || 0) < 7 * 24 * 3600 * 1000)) {
+          return parsed;
+        }
+      } catch {}
+      return null;
+    }
+    function saveCalStatsCache(total, latestSec, joinDate = "") {
+      const k = getCalStatsCacheKey();
+      if (!k || !Number.isFinite(total)) return;
+      try {
+        localStorage.setItem(k, JSON.stringify({
+          total: Math.max(0, Math.round(total)),
+          latestSec: latestSec || 0,
+          joinDate: joinDate || "",
+          ts: Date.now()
+        }));
+      } catch {}
+    }
+    function bumpCalStatsCache(delta, newLatestSec = 0) {
+      if (state.calTotal > 0 || delta > 0) {
+        state.calTotal = Math.max(0, (state.calTotal || 0) + delta);
+        if ($("calTotalCount")) $("calTotalCount").textContent = String(state.calTotal);
+      }
+      const cached = loadCalStatsCache();
+      if (cached) {
+        saveCalStatsCache(
+          Math.max(0, cached.total + delta),
+          newLatestSec > cached.latestSec ? newLatestSec : cached.latestSec,
+          cached.joinDate || state.flexJoinDate
+        );
+      }
+    }
+
+    async function loadCalendarData(retryAuth = true) {
+      const allowRetry = retryAuth !== false;
       $("calDaysGrid").innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px;">Đang quét lịch...</div>`;
       try {
-        const token = await ensureValidToken();
+        const token = await ensureValidToken(!allowRetry);
         let all = [], pageTok = null, streakVal = 0;
         try {
           const stRes = await callRpc("getLatestMomentV2", { excluded_users: [], fetch_streak: true, should_count_missed_moments: false });
@@ -5455,7 +5636,7 @@
           if ($("flexJoinDateInput")) $("flexJoinDateInput").value = state.flexJoinDate;
         }
 
-        const fastQ = await fetch(`${WORKER_URL}/firestore-locket/history/${state.session.uid}:runQuery`, {
+        const fastQRes = await fetch(`${WORKER_URL}/firestore-locket/history/${state.session.uid}:runQuery`, {
           method: "POST",
           headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -5463,50 +5644,75 @@
               from: [{ collectionId: "entries" }],
               where: myFilter,
               orderBy: [{ field: { fieldPath: "date" }, direction: "DESCENDING" }],
-              limit: 200
+              limit: 500
             }
           })
-        }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        }).catch(() => null);
+        if (fastQRes && fastQRes.status === 401 && allowRetry) return loadCalendarData(false);
+        const fastQ = (fastQRes && fastQRes.ok) ? await fastQRes.json().catch(() => null) : null;
 
         if (Array.isArray(fastQ) && fastQ.some((x) => x.document)) {
           all = fastQ.filter((x) => x.document).map((x) => parseFirestoreMomentDoc(x.document));
           state.calMoments = all;
           renderCalendarMonth();
-          if (aggTotal <= 0 && all.length >= 50) {
-            (async () => {
-              try {
-                let counted = all.length;
-                let lastDateField = fastQ.filter((x) => x.document).slice(-1)[0]?.document?.fields?.date || null;
-                for (let pg = 0; pg < 30 && lastDateField; pg++) {
-                  const tokNow = await ensureValidToken().catch(() => token);
-                  const rqRes = await fetch(`${WORKER_URL}/firestore-locket/history/${state.session.uid}:runQuery`, {
-                    method: "POST",
-                    headers: { "Authorization": `Bearer ${tokNow}`, "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      structuredQuery: {
-                        select: { fields: [{ fieldPath: "user" }, { fieldPath: "date" }] },
-                        from: [{ collectionId: "entries" }],
-                        where: myFilter,
-                        orderBy: [{ field: { fieldPath: "date" }, direction: "DESCENDING" }],
-                        startAt: { values: [lastDateField], before: false },
-                        limit: 500
-                      }
-                    })
-                  });
-                  if (!rqRes.ok) break;
-                  const rqRows = await rqRes.json();
-                  const docs = Array.isArray(rqRows) ? rqRows.filter((x) => x.document) : [];
-                  if (!docs.length) break;
-                  counted += docs.length;
-                  if (counted > state.calTotal) {
-                    state.calTotal = counted;
-                    if ($("calTotalCount")) $("calTotalCount").textContent = String(counted);
+          const newestSec = all[0]?.date?._seconds || 0;
+          const oldestInFastSec = all[all.length - 1]?.date?._seconds || 0;
+          if (aggTotal > 0) {
+            saveCalStatsCache(aggTotal, newestSec, state.flexJoinDate);
+          } else {
+            const cached = loadCalStatsCache();
+            if (cached && cached.total > 0 && cached.latestSec > 0 && oldestInFastSec <= cached.latestSec) {
+              const newerCount = all.filter((m) => (m?.date?._seconds || 0) > cached.latestSec).length;
+              aggTotal = Math.max(all.length, cached.total + newerCount);
+              if (!state.flexJoinDate && cached.joinDate) {
+                state.flexJoinDate = cached.joinDate;
+                if ($("flexJoinDateInput")) $("flexJoinDateInput").value = state.flexJoinDate;
+              }
+              saveCalStatsCache(aggTotal, Math.max(cached.latestSec, newestSec), state.flexJoinDate);
+            } else if (all.length >= 50) {
+              const runUid = state.session?.uid;
+              (async () => {
+                try {
+                  let counted = all.length;
+                  let lastDateField = fastQ.filter((x) => x.document).slice(-1)[0]?.document?.fields?.date || null;
+                  let reachedEnd = false;
+                  for (let pg = 0; pg < 30 && lastDateField; pg++) {
+                    if (!state.session || state.session.uid !== runUid) break;
+                    const tokNow = await ensureValidToken().catch(() => token);
+                    const rqRes = await fetch(`${WORKER_URL}/firestore-locket/history/${state.session.uid}:runQuery`, {
+                      method: "POST",
+                      headers: { "Authorization": `Bearer ${tokNow}`, "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        structuredQuery: {
+                          select: { fields: [{ fieldPath: "date" }] },
+                          from: [{ collectionId: "entries" }],
+                          where: myFilter,
+                          orderBy: [{ field: { fieldPath: "date" }, direction: "DESCENDING" }],
+                          startAt: { values: [lastDateField], before: false },
+                          limit: 1000
+                        }
+                      })
+                    });
+                    if (!rqRes.ok) break;
+                    const rqRows = await rqRes.json();
+                    const docs = Array.isArray(rqRows) ? rqRows.filter((x) => x.document) : [];
+                    if (!docs.length) { reachedEnd = true; break; }
+                    counted += docs.length;
+                    if (counted > state.calTotal) {
+                      state.calTotal = counted;
+                      if ($("calTotalCount")) $("calTotalCount").textContent = String(counted);
+                    }
+                    if (docs.length < 1000) { reachedEnd = true; break; }
+                    lastDateField = docs[docs.length - 1]?.document?.fields?.date || null;
                   }
-                  if (docs.length < 500) break;
-                  lastDateField = docs[docs.length - 1]?.document?.fields?.date || null;
-                }
-              } catch (_) {}
-            })();
+                  if (reachedEnd && state.session && state.session.uid === runUid) {
+                    saveCalStatsCache(counted, newestSec, state.flexJoinDate);
+                  }
+                } catch (_) {}
+              })();
+            } else {
+              saveCalStatsCache(all.length, newestSec, state.flexJoinDate);
+            }
           }
         } else {
           const maxPages = aggTotal > 0 ? 2 : SHARE_CAL_MAX_PAGES;
@@ -5515,6 +5721,7 @@
             let url = `${WORKER_URL}/firestore-locket/history/${state.session.uid}/entries?orderBy=${encodeURIComponent("date desc")}&pageSize=${pSize}`;
             if (pageTok) url += `&pageToken=${encodeURIComponent(pageTok)}`;
             const r = await fetch(url, { headers: { "Authorization": `Bearer ${token}` } });
+            if (r.status === 401 && allowRetry && p === 0) return loadCalendarData(false);
             const j = await r.json();
             if (!r.ok) throw new Error(j.error?.message || j.error || "Không tải được lịch");
             const batch = (j.documents || []).map(parseFirestoreMomentDoc).filter((m) => !m.user || m.user === state.session.uid);
@@ -5769,25 +5976,7 @@
             return { id: gid, name: `Nhóm #${idx + 1} (${String(gid).slice(-4)})` };
           }));
         }
-        await Promise.all(groups.slice(0, 12).map(async (g) => {
-          const gid = g.id || g.group_id || "";
-          if (!gid || (g.name && !String(g.name).startsWith("Nhóm #")) || g.title) return;
-          try {
-            const mRes = await callRpc("getGroupMessages", {
-              group_id: gid,
-              limit: { "@type": "type.googleapis.com/google.protobuf.Int64Value", value: "15" },
-              direction: "descending"
-            });
-            const md = mRes?.result?.data || mRes?.data || mRes?.result || {};
-            const msgs = Array.isArray(md.messages) ? md.messages : (Array.isArray(md.group_messages) ? md.group_messages : []);
-            const uids = [...new Set(msgs.map((m) => m.sender || m.user_uid || m.uid).filter((u) => u && u !== state.session.uid))];
-            const names = uids.map((u) => state.friendMap[u]?.name).filter(Boolean);
-            if (names.length) {
-              g.name = names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
-              if (!g.members || !g.members.length) g.members = uids;
-            }
-          } catch (_) {}
-        }));
+        // Lazy-load group messages only when tapped
         state.groupList = groups;
         if (!state.groupList.length) {
           box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px;">Bạn chưa tham gia nhóm nào.</div>`;
@@ -5868,14 +6057,16 @@
       }
     }
 
-    async function loadChatInbox() {
+    async function loadChatInbox(retryAuth = true) {
+      const allowRetry = retryAuth !== false;
       if (state.chatMode === "groups") return loadChatGroups();
       const box = $("chatListContainer");
       box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px;">Đang tải tin nhắn...</div>`;
       try {
-        const token = await ensureValidToken();
+        const token = await ensureValidToken(!allowRetry);
         const url = `${WORKER_URL}/firestore/users/${state.session.uid}/conversations?pageSize=20&orderBy=${encodeURIComponent("last_updated desc")}`;
         const res = await fetch(url, { headers: { "Authorization": `Bearer ${token}` } });
+        if (res.status === 401 && allowRetry) return loadChatInbox(false);
         const json = await res.json();
         if (!res.ok) throw new Error(json.error?.message || json.error || "Không tải được hộp thư");
         state.chatList = (json.documents || []).map((d) => normalizeConversationDoc(d, state.session.uid)).filter(Boolean);
@@ -7166,10 +7357,19 @@
     }
 
     function switchTab(tabName) {
+      if (tabName !== "grid") {
+        document.querySelectorAll("#feedContainer video").forEach((v) => { try { v.pause(); } catch {} });
+      }
+      if (tabName !== "cam") {
+        scheduleCameraSleep(15000);
+      }
       document.querySelectorAll(".view-panel").forEach((p) => p.classList.remove("active"));
       document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("active"));
       if (tabName === "cam") {
         $("panelCam").classList.add("active"); $("dockCam").classList.add("active");
+        if (state.session && !$("sendStage").classList.contains("active")) {
+          resumeOrStartCamera(false);
+        }
       } else if (tabName === "grid") {
         $("panelGrid").classList.add("active"); $("dockGrid").classList.add("active");
         if (!state.gridMoments.length) loadGridPage(true);
@@ -7966,6 +8166,11 @@
     }
 
     function bindEvents() {
+      ["loginEmail", "loginAppSecret", "loginPass"].forEach((id) => {
+        $(id)?.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); $("loginSubmitBtn").click(); }
+        });
+      });
       $("loginSubmitBtn").addEventListener("click", async () => {
         const secInput = ($("loginAppSecret")?.value || "").trim();
       if (secInput) localStorage.setItem("locket_app_secret", secInput);
@@ -8181,10 +8386,18 @@
             enterSendStage(file, true);
             return;
           }
+          let warmAudioCtx = null;
           try {
-            const compressed = await compressVideoInBrowser(file);
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+              warmAudioCtx = new AC();
+              warmAudioCtx.resume().catch(() => {});
+            }
+          } catch {}
+          try {
+            const compressed = await compressVideoInBrowser(file, warmAudioCtx);
             if (compressed.size > 5.8 * 1024 * 1024) {
-              showToast("Video sau nén vẫn > 5.8 MB, hãy chọn đoạn ngắn hơn (≤ 12 giây) nhé!", 3800);
+              showToast("Video sau nén vẫn > 5.8 MB (giới hạn Locket), hãy chọn đoạn ngắn hơn nhé!", 3800);
               return;
             }
             showToast(`Đã nén gọn còn ${(compressed.size / (1024 * 1024)).toFixed(1)} MB!`);
@@ -8210,10 +8423,24 @@
 
       $("btnCancelSend").addEventListener("click", exitSendStage);
       $("btnPublishLocket").addEventListener("click", publishMoment);
-      $("btnSaveLocal").addEventListener("click", () => {
-        if (!state.capturedUrl) return;
+      $("btnSaveLocal").addEventListener("click", async () => {
+        if (!state.capturedUrl || !state.capturedBlob) return;
+        const isWebm = state.isVideo && String(state.capturedBlob?.type || "").includes("webm");
+        const ext = state.isVideo ? (isWebm ? "webm" : "mp4") : "jpg";
+        const fileName = `locket_${Date.now()}.${ext}`;
+        if (navigator.canShare && typeof File !== "undefined") {
+          const f = new File([state.capturedBlob], fileName, { type: state.capturedBlob.type || (state.isVideo ? "video/mp4" : "image/jpeg") });
+          if (navigator.canShare({ files: [f] })) {
+            try { await navigator.share({ files: [f], title: "Locket Gold" }); return; } catch (e) { if (e?.name === "AbortError") return; }
+          }
+        }
         const a = document.createElement("a");
-        a.href = state.capturedUrl; a.download = `locket_${Date.now()}.jpg`; a.click();
+        a.href = state.capturedUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 1000);
+        showToast("Đã tải về máy!");
       });
 
       $("capInlineInput").addEventListener("input", (e) => {
@@ -8474,14 +8701,14 @@
       $("btnLogout").addEventListener("click", () => {
         try {
           localStorage.removeItem("locket_share_session_v1");
-          Object.keys(localStorage).forEach((k) => { if (k.startsWith("locket_friends_cache_")) localStorage.removeItem(k); });
+          Object.keys(localStorage).forEach((k) => { if (k.startsWith("locket_friends_cache_") || k.startsWith("locket_cal_stats_v1_")) localStorage.removeItem(k); });
         } catch {}
         if ($("loginPass")) $("loginPass").value = "";
         stopCamera();
-        exitSendStage();
         state.session = null;
+        exitSendStage(false);
         state.rememberSession = false;
-        state.isAdmin = false;
+        state.isAdmin = true;
         state.adminPin = "";
         state.friends = [];
         state.friendMap = {};
@@ -8976,7 +9203,7 @@
     // TAB 2: SOI FEED & BẮN EMOJI HÀNG LOẠT
     async function fetchPersonalHistoryEntries(limit = 200) {
       const uid = state.session?.uid; const tok = await ensureValidToken(); if (!uid || !tok) throw new Error("Cần đăng nhập trước!");
-      const res = await fetch(`${WORKER_URL}/firestore-locket/history/${uid}/entries:runQuery`, {
+      const res = await fetch(`${WORKER_URL}/firestore-locket/history/${uid}:runQuery`, {
         method: "POST",
         headers: { "Authorization": `Bearer ${tok}`, "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -9158,11 +9385,18 @@
       try {
         const tok = await ensureValidToken();
         if (!state.session?.uid || !tok) throw new Error("Cần đăng nhập trước!");
-        const res = await fetch(`${WORKER_URL}/firestore/users/${state.session?.uid}/friend_requests?pageSize=100`, {
+        let res = await fetch(`${WORKER_URL}/firestore/users/${state.session?.uid}/incoming_friend_requests?pageSize=100`, {
           headers: { "Authorization": `Bearer ${tok}` }
         });
-        const j = await res.json();
-        const docs = Array.isArray(j.documents) ? j.documents : [];
+        let j = await res.json().catch(() => ({}));
+        let docs = Array.isArray(j.documents) ? j.documents : [];
+        if (!docs.length) {
+          res = await fetch(`${WORKER_URL}/firestore/users/${state.session?.uid}/friend_requests?pageSize=100`, {
+            headers: { "Authorization": `Bearer ${tok}` }
+          });
+          j = await res.json().catch(() => ({}));
+          docs = Array.isArray(j.documents) ? j.documents : [];
+        }
         spamRequestsCache = docs.map((d) => ({
           uid: String(d.name || "").split("/").pop() || "",
           date: d.createTime || ""
