@@ -1904,6 +1904,334 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
+
+    /* === iOS 26 LIQUID GLASS THEME === */
+    :root {
+      --bg: #000000;
+      --surface: rgba(24, 24, 28, 0.58);
+      --surface-solid: #121215;
+      --surface-2: rgba(255, 255, 255, 0.085);
+      --border: rgba(255, 255, 255, 0.16);
+      --lg-blur: blur(28px) saturate(210%) brightness(1.08);
+      --lg-blur-heavy: blur(38px) saturate(220%) brightness(1.06);
+      --lg-surface: linear-gradient(158deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.045) 42%, rgba(255, 255, 255, 0.02) 72%, rgba(255, 255, 255, 0.09) 100%), rgba(24, 24, 28, 0.56);
+      --lg-surface-dark: linear-gradient(160deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.025) 48%, rgba(255, 255, 255, 0.06) 100%), rgba(16, 16, 20, 0.72);
+      --lg-rim: inset 0 1px 0.6px rgba(255, 255, 255, 0.36), inset 1px 0 0.5px rgba(255, 255, 255, 0.14), inset 0 -1px 0.6px rgba(255, 255, 255, 0.10);
+      --lg-rim-soft: inset 0 1px 0.5px rgba(255, 255, 255, 0.22), inset 0 -1px 0.5px rgba(255, 255, 255, 0.06);
+      --lg-shadow: 0 14px 36px rgba(0, 0, 0, 0.58), 0 2px 10px rgba(0, 0, 0, 0.36);
+      --lg-spring: cubic-bezier(0.32, 1.36, 0.54, 1);
+    }
+
+    .app-shell {
+      background:
+        radial-gradient(circle at 50% -14%, rgba(245, 184, 0, 0.13) 0%, rgba(34, 28, 22, 0.32) 30%, #050506 58%, #000000 100%);
+    }
+
+    /* Top Bar Liquid Glass Controls */
+    .glass-circle,
+    .pill-center {
+      background: var(--lg-surface);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: var(--lg-rim), 0 8px 24px rgba(0, 0, 0, 0.42);
+      backdrop-filter: var(--lg-blur);
+      -webkit-backdrop-filter: var(--lg-blur);
+      transition: transform 0.28s var(--lg-spring), background 0.2s ease, box-shadow 0.22s ease;
+    }
+    .glass-circle:active {
+      transform: scale(0.88);
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.48), 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .pill-center:active {
+      transform: scale(0.93);
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.48), 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Floating iOS 26 Liquid Glass Bottom Dock + Draggable Lens Droplet */
+    .bottom-dock {
+      position: fixed;
+      bottom: calc(12px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      height: 60px;
+      padding: 5px 6px;
+      gap: 4px;
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.09) 100%),
+        rgba(22, 22, 26, 0.62);
+      border: 0.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1.2px 0.8px rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0.8px rgba(255, 255, 255, 0.14),
+        0 18px 42px rgba(0, 0, 0, 0.68),
+        0 4px 14px rgba(0, 0, 0, 0.4);
+      backdrop-filter: var(--lg-blur-heavy);
+      -webkit-backdrop-filter: var(--lg-blur-heavy);
+      touch-action: none;
+      overflow: visible;
+    }
+    .dock-glass-pill {
+      position: absolute;
+      top: 5px;
+      left: 0;
+      width: 60px;
+      height: 48px;
+      border-radius: 999px;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 85% 55% at 50% 10%, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.06) 65%, transparent 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 52%, rgba(255, 255, 255, 0.18) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.36);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.62),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.18),
+        0 4px 16px rgba(0, 0, 0, 0.32);
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        transform 0.42s var(--lg-spring),
+        width 0.34s var(--lg-spring),
+        opacity 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
+      will-change: transform;
+    }
+    .bottom-dock.dragging .dock-glass-pill {
+      transition: transform 0.06s linear, background 0.15s ease, box-shadow 0.15s ease;
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 12%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.10) 65%, transparent 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.26) 100%);
+      backdrop-filter: blur(8px) saturate(250%) brightness(1.22);
+      -webkit-backdrop-filter: blur(8px) saturate(250%) brightness(1.22);
+      box-shadow:
+        inset 0 2px 1.5px rgba(255, 255, 255, 0.80),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.28),
+        0 10px 28px rgba(0, 0, 0, 0.48),
+        0 0 18px rgba(255, 255, 255, 0.16);
+    }
+    .dock-glass-pill.hidden-pill {
+      opacity: 0;
+    }
+    .dock-btn {
+      position: relative;
+      z-index: 2;
+      width: 60px;
+      height: 48px;
+      border-radius: 999px;
+      background: transparent !important;
+      color: rgba(255, 255, 255, 0.58);
+      transition: color 0.22s ease, transform 0.26s var(--lg-spring);
+    }
+    .dock-btn svg.ico {
+      width: 22px;
+      height: 22px;
+      transition: transform 0.28s var(--lg-spring), filter 0.22s ease;
+    }
+    .dock-btn.active,
+    .dock-btn.cam-tab.active {
+      width: 60px;
+      background: transparent !important;
+      color: #ffffff;
+    }
+    .dock-btn.active svg.ico,
+    .dock-btn.cam-tab.active svg.ico {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.32));
+    }
+    .dock-btn.cam-tab.active {
+      color: #ffd859;
+    }
+    .dock-btn.cam-tab.active svg.ico {
+      filter: drop-shadow(0 0 10px rgba(245, 184, 0, 0.45));
+    }
+    .dock-btn.dock-hover {
+      color: #ffffff;
+    }
+    .dock-btn.dock-hover svg.ico {
+      transform: scale(1.18);
+    }
+
+    /* Floating iOS 26 Liquid Glass Bottom Sheets */
+    .sheet-backdrop {
+      background: rgba(0, 0, 0, 0.50);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .sheet-panel {
+      width: calc(100% - 16px);
+      max-width: 444px;
+      margin-bottom: calc(10px + var(--safe-bottom));
+      border-radius: 36px;
+      padding: 12px 16px 20px;
+      background: var(--lg-surface-dark);
+      backdrop-filter: var(--lg-blur-heavy);
+      -webkit-backdrop-filter: var(--lg-blur-heavy);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1.2px 0.8px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0.8px rgba(255, 255, 255, 0.08),
+        0 24px 64px rgba(0, 0, 0, 0.78);
+      animation: lgSheetPop 0.34s var(--lg-spring);
+    }
+    @keyframes lgSheetPop {
+      from { transform: translateY(44px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.30);
+      box-shadow: inset 0 0.5px 0.5px rgba(255, 255, 255, 0.4);
+    }
+
+    /* Liquid Glass Pills, Badges & Camera Overlay Controls */
+    .cam-pill-mini,
+    .cam-zoom-pill,
+    .ai-wash-pill,
+    .cal-stats-pill,
+    .undo-pill-btn,
+    .undo-scope-pill,
+    .processing-pill,
+    .caption-pill-overlay,
+    .glass-pill,
+    .toast-box {
+      background: var(--lg-surface);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: var(--lg-rim-soft), 0 8px 22px rgba(0, 0, 0, 0.42);
+      backdrop-filter: var(--lg-blur);
+      -webkit-backdrop-filter: var(--lg-blur);
+    }
+    .cam-pill-mini:active,
+    .cam-zoom-pill:active,
+    .ai-wash-pill:active,
+    .undo-pill-btn:active {
+      transform: scale(0.92);
+    }
+    .cam-pill-mini.on {
+      background: linear-gradient(180deg, rgba(255, 212, 59, 0.96) 0%, rgba(245, 184, 0, 0.92) 100%);
+      color: #111;
+      border-color: rgba(255, 245, 190, 0.65);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 6px 18px rgba(245, 184, 0, 0.32);
+    }
+
+    /* Control Center Circular Glass Buttons */
+    .side-cam-btn,
+    .send-circle-btn,
+    .feed-react-btn,
+    .feed-vid-mute,
+    .cam-corner-icon {
+      background: var(--lg-surface);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: var(--lg-rim-soft), 0 8px 20px rgba(0, 0, 0, 0.42);
+      backdrop-filter: var(--lg-blur);
+      -webkit-backdrop-filter: var(--lg-blur);
+      transition: transform 0.24s var(--lg-spring), background 0.18s ease;
+    }
+    .side-cam-btn:active,
+    .send-circle-btn:active,
+    .feed-react-btn:active,
+    .cam-corner-icon:active {
+      transform: scale(0.88);
+    }
+
+    /* Segmented Glass Tabs */
+    .seg-tabs {
+      background: rgba(255, 255, 255, 0.06);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      padding: 4px;
+    }
+    .seg-tab {
+      transition: transform 0.22s var(--lg-spring), background 0.2s ease, color 0.18s ease;
+    }
+    .seg-tab:active { transform: scale(0.94); }
+    .seg-tab.active {
+      background: linear-gradient(180deg, rgba(255, 214, 68, 0.96) 0%, rgba(245, 184, 0, 0.92) 100%);
+      color: #111;
+      box-shadow: inset 0 1px 0.8px rgba(255, 255, 255, 0.65), 0 4px 12px rgba(245, 184, 0, 0.30);
+    }
+
+    /* Glass Cards, Tiles & Panels */
+    .card-box,
+    .login-card,
+    .cal-card,
+    .cap-special-box,
+    .chat-row,
+    .friend-req-row,
+    .preset-item,
+    .fx-tile,
+    .cap-mode-card,
+    .theme-card-btn {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.03) 52%, rgba(255, 255, 255, 0.055) 100%), rgba(22, 22, 26, 0.62);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: var(--lg-rim-soft), 0 8px 24px rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      transition: transform 0.24s var(--lg-spring), border-color 0.18s ease, background 0.18s ease;
+    }
+    .chat-row:active,
+    .fx-tile:active,
+    .cap-mode-card:active,
+    .theme-card-btn:active,
+    .preset-item:active {
+      transform: scale(0.96);
+    }
+    .login-card {
+      border-radius: 34px;
+      box-shadow: var(--lg-rim), 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Liquid Glass Search & Text Inputs */
+    .field-input,
+    .cap-inline-input,
+    .polaroid-note-input {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(16, 16, 20, 0.58);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 4px 14px rgba(0, 0, 0, 0.26);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .field-input:focus,
+    .cap-inline-input:focus,
+    .polaroid-note-input:focus {
+      border-color: rgba(245, 184, 0, 0.65);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 0 0 3px rgba(245, 184, 0, 0.18);
+    }
+
+    /* Primary & Secondary Liquid Glass Buttons */
+    .btn-primary,
+    .flex-launch-btn,
+    .flex-send-cta {
+      background: linear-gradient(180deg, #ffd449 0%, #f5b800 58%, #e2a400 100%);
+      border: 0.5px solid rgba(255, 245, 195, 0.55);
+      box-shadow: inset 0 1.2px 1px rgba(255, 255, 255, 0.65), 0 10px 26px rgba(245, 184, 0, 0.30);
+      transition: transform 0.24s var(--lg-spring), box-shadow 0.2s ease;
+    }
+    .btn-primary:active,
+    .flex-launch-btn:active,
+    .flex-send-cta:active {
+      transform: scale(0.95);
+    }
+    .btn-secondary {
+      background: var(--lg-surface);
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+      box-shadow: var(--lg-rim-soft);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      transition: transform 0.24s var(--lg-spring);
+    }
+    .btn-secondary:active { transform: scale(0.95); }
+
+    /* Camera Box & Media Frame Specular Rim */
+    .cam-box,
+    .send-preview-box,
+    .feed-media-box {
+      box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.18), 0 18px 46px rgba(0, 0, 0, 0.64);
+    }
+
   </style>
 </head>
 <body>
@@ -2255,7 +2583,8 @@
     </div>
 
     <!-- Bottom Floating Dock -->
-    <div class="bottom-dock">
+    <div class="bottom-dock" id="bottomDock">
+      <div id="dockGlassPill" class="dock-glass-pill" aria-hidden="true"></div>
       <button id="dockCal" class="dock-btn" data-tab="cal" title="Kỷ niệm / Lịch">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="4"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       </button>
@@ -3482,6 +3811,10 @@
       }
     }
 
+    let _lofiCanvas = null, _lofiCtx = null;
+    let _mirrorCanvas = null, _mirrorCtx = null;
+    let _warpCanvas = null, _warpCtx = null, _warpOutBuf = null;
+
     function renderFrameToCanvas(video, ctx, size, isCapture = false) {
       const vw = video.videoWidth || size;
       const vh = video.videoHeight || size;
@@ -3506,11 +3839,14 @@
 
       if (state.activeFilter === "lofi") {
         const tiny = 128;
-        const tmp = document.createElement("canvas");
-        tmp.width = tiny; tmp.height = tiny;
-        tmp.getContext("2d").drawImage(video, sx, sy, side, side, 0, 0, tiny, tiny);
+        if (!_lofiCanvas) {
+          _lofiCanvas = document.createElement("canvas");
+          _lofiCanvas.width = tiny; _lofiCanvas.height = tiny;
+          _lofiCtx = _lofiCanvas.getContext("2d");
+        }
+        _lofiCtx.drawImage(video, sx, sy, side, side, 0, 0, tiny, tiny);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(tmp, 0, 0, size, size);
+        ctx.drawImage(_lofiCanvas, 0, 0, size, size);
         ctx.imageSmoothingEnabled = true;
       } else {
         ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
@@ -3524,33 +3860,42 @@
       if (state.activeFilter === "mirror_twin") {
         const half = Math.floor(size / 2);
         const leftData = ctx.getImageData(0, 0, half, size);
-        const tmp = document.createElement("canvas");
-        tmp.width = half; tmp.height = size;
-        tmp.getContext("2d").putImageData(leftData, 0, 0);
+        if (!_mirrorCanvas || _mirrorCanvas.width !== half || _mirrorCanvas.height !== size) {
+          _mirrorCanvas = document.createElement("canvas");
+          _mirrorCanvas.width = half; _mirrorCanvas.height = size;
+          _mirrorCtx = _mirrorCanvas.getContext("2d");
+        }
+        _mirrorCtx.putImageData(leftData, 0, 0);
         ctx.save();
         ctx.translate(size, 0);
         ctx.scale(-1, 1);
-        ctx.drawImage(tmp, 0, 0, half, size);
+        ctx.drawImage(_mirrorCanvas, 0, 0, half, size);
         ctx.restore();
       } else if (["fisheye", "concave", "swirl"].includes(state.activeFilter)) {
         const warpSize = isCapture ? size : 360;
-        const tmp = document.createElement("canvas");
-        tmp.width = warpSize; tmp.height = warpSize;
-        const tctx = tmp.getContext("2d", { willReadFrequently: true });
-        tctx.drawImage(ctx.canvas, 0, 0, warpSize, warpSize);
+        if (!_warpCanvas || _warpCanvas.width !== warpSize) {
+          _warpCanvas = document.createElement("canvas");
+          _warpCanvas.width = warpSize; _warpCanvas.height = warpSize;
+          _warpCtx = _warpCanvas.getContext("2d", { willReadFrequently: true });
+        }
+        _warpCtx.drawImage(ctx.canvas, 0, 0, warpSize, warpSize);
         buildWarpLut(state.activeFilter, warpSize);
-        const imgData = tctx.getImageData(0, 0, warpSize, warpSize);
+        const imgData = _warpCtx.getImageData(0, 0, warpSize, warpSize);
         const src = imgData.data;
-        const out = new Uint8ClampedArray(src.length);
+        if (!_warpOutBuf || _warpOutBuf.length !== src.length) {
+          _warpOutBuf = new Uint8ClampedArray(src.length);
+        }
+        const out = _warpOutBuf;
         const mx = state.warpMapX, my = state.warpMapY;
-        for (let i = 0; i < warpSize * warpSize; i++) {
+        const totalPx = warpSize * warpSize;
+        for (let i = 0; i < totalPx; i++) {
           const si = (my[i] * warpSize + mx[i]) * 4;
           const di = i * 4;
           out[di] = src[si]; out[di+1] = src[si+1]; out[di+2] = src[si+2]; out[di+3] = 255;
         }
         imgData.data.set(out);
-        tctx.putImageData(imgData, 0, 0);
-        ctx.drawImage(tmp, 0, 0, size, size);
+        _warpCtx.putImageData(imgData, 0, 0);
+        ctx.drawImage(_warpCanvas, 0, 0, size, size);
       }
 
       if (state.activeFilter === "vhs" || state.activeFilter === "laptop") {
@@ -6286,7 +6631,9 @@
       throw new Error("Không tải được ảnh khung");
     }
 
+    const _frameProcessedCache = new Map();
     async function processFrameTransparency(url) {
+      if (_frameProcessedCache.has(url)) return _frameProcessedCache.get(url);
       const img = await loadCorsImageWithProxyFallback(url);
       const size = 1080;
       const c = document.createElement("canvas");
@@ -6311,6 +6658,11 @@
         }
         ctx.putImageData(imgData, 0, 0);
       }
+      if (_frameProcessedCache.size >= 12) {
+        const firstKey = _frameProcessedCache.keys().next().value;
+        _frameProcessedCache.delete(firstKey);
+      }
+      _frameProcessedCache.set(url, c);
       return c;
     }
 
@@ -7293,27 +7645,11 @@
       $("btnAiGenCaption")?.addEventListener("click", (e) => generateAiCaptionForMode(modeId, e.currentTarget));
     }
 
-    function renderCaptionPresets(query = "") {
+    function renderCaptionPresets(query = "", onlyPills = false) {
       const q = query.trim().toLowerCase();
       const filtered = COLOR_PRESETS.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.sample_text || "").toLowerCase().includes(q));
       const list = $("capPresetsList");
-      const modesHtml = `
-        <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Chế độ dữ liệu thật (Chạm để chỉnh)</div>
-        <div class="cap-modes-grid">
-          ${CAP_SPECIAL_MODES.map((m) => `
-            <button class="cap-mode-card ${state.caption.presetId === m.id ? "active" : ""}" data-mid="${m.id}">
-              <span class="cap-mode-ico">${m.icon}</span>
-              <span>${m.name}</span>
-            </button>
-          `).join("")}
-        </div>
-      `;
-      const searchBarHtml = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-          <input id="capSearchInputInline" class="field-input" style="flex:1;padding:8px 12px;font-size:12px;" placeholder="Tìm nhanh mẫu chữ & màu nền Locket..." value="${query.replace(/"/g, "&quot;")}" />
-        </div>
-      `;
-      const presetsHtml = `<div class="cap-pills-wrap locket-pills">` + filtered.map((p) => {
+      const pillsHtml = filtered.map((p) => {
         const cols = p.colors || [];
         const bgStyle = cols.length >= 2
           ? `background:linear-gradient(135deg, ${cols[0]}, ${cols[1]});color:${p.text_color || '#fff'};`
@@ -7321,26 +7657,43 @@
         const shortName = p.name.replace(/\s*\([^)]*\)/g, "").trim();
         const iconStr = (p.sample_icon && !p.sample_icon.includes(".")) ? `${p.sample_icon} ` : "";
         return `<button class="preset-pill" data-pid="${p.id}" style="${bgStyle}"><span>${iconStr}${shortName}</span></button>`;
-      }).join("") + `</div>`;
+      }).join("");
 
-      list.innerHTML = modesHtml + searchBarHtml + presetsHtml;
+      if (!onlyPills || !$("capPresetsPillsWrap")) {
+        const modesHtml = `
+          <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Chế độ dữ liệu thật (Chạm để chỉnh)</div>
+          <div class="cap-modes-grid">
+            ${CAP_SPECIAL_MODES.map((m) => `
+              <button class="cap-mode-card ${state.caption.presetId === m.id ? "active" : ""}" data-mid="${m.id}">
+                <span class="cap-mode-ico">${m.icon}</span>
+                <span>${m.name}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+        const searchBarHtml = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <input id="capSearchInputInline" class="field-input" style="flex:1;padding:8px 12px;font-size:12px;" placeholder="Tìm nhanh mẫu chữ & màu nền Locket..." value="${escapeHtmlSafe(query)}" />
+          </div>
+        `;
+        list.innerHTML = modesHtml + searchBarHtml + `<div id="capPresetsPillsWrap" class="cap-pills-wrap locket-pills">${pillsHtml}</div>`;
 
-      $("capSearchInputInline")?.addEventListener("input", (e) => {
-        const val = e.target.value;
-        renderCaptionPresets(val);
-        const inp = $("capSearchInputInline");
-        if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
-      });
-
-      list.querySelectorAll(".cap-mode-card").forEach((b) => {
-        b.addEventListener("click", () => {
-          list.querySelectorAll(".cap-mode-card").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          openDynamicCapPanel(b.dataset.mid);
+        $("capSearchInputInline")?.addEventListener("input", (e) => {
+          renderCaptionPresets(e.target.value, true);
         });
-      });
 
-      list.querySelectorAll(".preset-pill").forEach((b) => {
+        list.querySelectorAll(".cap-mode-card").forEach((b) => {
+          b.addEventListener("click", () => {
+            list.querySelectorAll(".cap-mode-card").forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            openDynamicCapPanel(b.dataset.mid);
+          });
+        });
+      } else {
+        $("capPresetsPillsWrap").innerHTML = pillsHtml;
+      }
+
+      $("capPresetsPillsWrap")?.querySelectorAll(".preset-pill").forEach((b) => {
         b.addEventListener("click", () => {
           const p = COLOR_PRESETS.find((x) => x.id === b.dataset.pid);
           if (!p) return;
@@ -7383,6 +7736,106 @@
       } else if (tabName === "profile") {
         $("panelProfile").classList.add("active");
       }
+      if (typeof syncLiquidDockPill === "function") syncLiquidDockPill();
+    }
+
+    // === iOS 26 LIQUID GLASS DOCK CONTROLLER (SLIDE + INFLATE DROPLET) ===
+    let _dockDragActive = false;
+    let _dockHoverBtn = null;
+    function syncLiquidDockPill(instant) {
+      const dock = $("bottomDock");
+      const pill = $("dockGlassPill");
+      if (!dock || !pill) return;
+      const activeBtn = dock.querySelector(".dock-btn.active");
+      if (!activeBtn) {
+        pill.classList.add("hidden-pill");
+        return;
+      }
+      pill.classList.remove("hidden-pill");
+      const x = activeBtn.offsetLeft;
+      const w = activeBtn.offsetWidth || 60;
+      if (instant) pill.style.transition = "none";
+      pill.style.width = w + "px";
+      pill.style.transform = `translate3d(${x}px, 0, 0) scale(1)`;
+      if (instant) {
+        pill.offsetHeight;
+        pill.style.transition = "";
+      }
+    }
+    function initLiquidGlassDock() {
+      const dock = $("bottomDock");
+      const pill = $("dockGlassPill");
+      if (!dock || !pill) return;
+      const btns = Array.from(dock.querySelectorAll(".dock-btn"));
+      const setPillPos = (clientX, dragging) => {
+        const rect = dock.getBoundingClientRect();
+        const pillW = pill.offsetWidth || 60;
+        const minX = 6;
+        const maxX = Math.max(minX, rect.width - pillW - 6);
+        const relX = Math.max(minX, Math.min(maxX, clientX - rect.left - pillW / 2));
+        pill.classList.remove("hidden-pill");
+        pill.style.transform = dragging
+          ? `translate3d(${relX}px, 0, 0) scale(1.16, 1.24)`
+          : `translate3d(${relX}px, 0, 0) scale(1)`;
+        // Find closest button under droplet center
+        const center = relX + pillW / 2;
+        let closest = btns[0], bestDist = Infinity;
+        for (const b of btns) {
+          const d = Math.abs((b.offsetLeft + b.offsetWidth / 2) - center);
+          if (d < bestDist) { bestDist = d; closest = b; }
+        }
+        btns.forEach((b) => b.classList.toggle("dock-hover", dragging && b === closest));
+        _dockHoverBtn = closest;
+      };
+      let startX = 0, moved = false;
+      const onStart = (clientX) => {
+        _dockDragActive = true;
+        moved = false;
+        startX = clientX;
+        dock.classList.add("dragging");
+        setPillPos(clientX, true);
+      };
+      const onMove = (clientX) => {
+        if (!_dockDragActive) return;
+        if (Math.abs(clientX - startX) > 6) moved = true;
+        setPillPos(clientX, true);
+      };
+      const onEnd = () => {
+        if (!_dockDragActive) return;
+        _dockDragActive = false;
+        dock.classList.remove("dragging");
+        btns.forEach((b) => b.classList.remove("dock-hover"));
+        if (moved && _dockHoverBtn && _dockHoverBtn.dataset.tab) {
+          switchTab(_dockHoverBtn.dataset.tab);
+        } else {
+          syncLiquidDockPill(false);
+        }
+      };
+      dock.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) onStart(e.touches[0].clientX);
+      }, { passive: true });
+      dock.addEventListener("touchmove", (e) => {
+        if (_dockDragActive && e.touches && e.touches[0]) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX);
+        }
+      }, { passive: false });
+      dock.addEventListener("touchend", onEnd, { passive: true });
+      dock.addEventListener("touchcancel", onEnd, { passive: true });
+      dock.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse") {
+          dock.setPointerCapture?.(e.pointerId);
+          onStart(e.clientX);
+        }
+      });
+      dock.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" && _dockDragActive) onMove(e.clientX);
+      });
+      dock.addEventListener("pointerup", (e) => {
+        if (e.pointerType === "mouse") onEnd();
+      });
+      window.addEventListener("resize", () => syncLiquidDockPill(true));
+      requestAnimationFrame(() => syncLiquidDockPill(true));
     }
 
     // =========================================================================
@@ -8188,6 +8641,7 @@
       });
 
       document.querySelectorAll(".dock-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+      initLiquidGlassDock();
       $("btnHistoryShortcut").addEventListener("click", () => switchTab("grid"));
       $("btnTopAvatar").addEventListener("click", () => switchTab("profile"));
       $("btnTopTools").addEventListener("click", openToolsSheet);
