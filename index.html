@@ -2629,6 +2629,10 @@
             const nextInit = Object.assign({}, init || {});
             const h = new Headers(nextInit.headers || (input instanceof Request ? input.headers : undefined) || {});
             if (sec) { h.set("X-App-Secret", sec); h.set("X-Admin-Pin", sec); }
+            let instId = localStorage.getItem("locket_installation_id");
+            if (!instId) { instId = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "").slice(0, 22) : String(Date.now())); localStorage.setItem("locket_installation_id", instId); }
+            h.set("X-Device-Model", "iPhone16,1");
+            h.set("X-Installation-Id", instId);
             nextInit.headers = h;
             return _origFetch(input, nextInit);
           }
@@ -4832,6 +4836,8 @@
       } catch (err) {
         showToast(`Lỗi: ${formatErr(err)}`, 3600);
       } finally {
+        state.aiRunning = false;
+        if ($("btnRunCustomAi")) $("btnRunCustomAi").disabled = false;
         $("sendProcessing").classList.remove("show");
         btn.disabled = false;
       }
@@ -4841,7 +4847,9 @@
     // AI WASH
     // =========================================================================
     async function runAiEffect(promptText, engine = "kontext", transformation = "") {
-      if (!state.capturedBlob || state.isVideo) return;
+      if (!state.capturedBlob || state.isVideo || state.aiRunning) return;
+      state.aiRunning = true;
+      if ($("btnRunCustomAi")) $("btnRunCustomAi").disabled = true;
       if (getRemainingAiQuota() <= 0) return showToast("Hết 2 lượt AI hôm nay! Nhập mã quản trị trong Hồ sơ.");
       $("aiSheet").classList.remove("open");
       $("sendProcessingText").textContent = "ĐANG RỬA ẢNH...";
@@ -4913,6 +4921,8 @@
       } catch (err) {
         showToast(`Lỗi AI: ${formatErr(err)}`, 3500);
       } finally {
+        state.aiRunning = false;
+        if ($("btnRunCustomAi")) $("btnRunCustomAi").disabled = false;
         $("sendProcessing").classList.remove("show");
       }
     }
@@ -5099,7 +5109,7 @@
               ${vid
                 ? `<video class="feed-vid" src="${vid}" poster="${thumb}" loop muted playsinline preload="metadata"></video>
                    <button class="feed-vid-mute" type="button" title="Bật/tắt tiếng">🔇</button>`
-                : `<img src="${thumb}" loading="lazy" alt="moment" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+                : `<img src="${safeImgUrl(thumb)}" loading="lazy" alt="moment" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
                    <div class="grid-tile-fallback" style="display:none;"><span style="font-size:28px;">🖼️</span><span>Ảnh không khả dụng</span></div>`
               }
               ${cap ? `<div class="caption-pill-overlay" style="cursor:default;">${renderCaptionWithLinks(cap)}</div>` : ""}
@@ -5202,7 +5212,7 @@
           const cap = (m.overlays || []).find((o) => o?.data?.text)?.data?.text || m.caption || "";
           return `<div class="grid-tile" data-idx="${idx}">
             ${thumb
-              ? `<img src="${thumb}" loading="lazy" alt="moment" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+              ? `<img src="${safeImgUrl(thumb)}" loading="lazy" alt="moment" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
                  <div class="grid-tile-fallback" style="display:none;"><span>${m.video_url ? "🎬" : "🖼️"}</span></div>`
               : `<div class="grid-tile-fallback"><span>${m.video_url ? "🎬" : "🖼️"}</span></div>`
             }
@@ -5520,7 +5530,7 @@
         }
         if (!streakVal) streakVal = computeStreakFromMoments(all);
         state.calMoments = all;
-        state.calTotal = aggTotal > 0 ? aggTotal : all.length;
+        state.calTotal = Math.max(state.calTotal || 0, aggTotal > 0 ? aggTotal : all.length);
         state.calStreak = streakVal;
         if (!state.flexJoinDate && all.length) {
           let minSec = Infinity;
@@ -5572,7 +5582,7 @@
         const iso = `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
         if (list.length) {
           const thumb = replaceFirebaseWithCDN(list[0].thumbnail_url || list[0].image_url || "");
-          html += `<div class="cal-cell" data-iso="${iso}"><img src="${thumb}" loading="lazy" alt="${d}" />${list.length > 1 ? `<span class="cal-count">${list.length}</span>` : ""}</div>`;
+          html += `<div class="cal-cell" data-iso="${iso}"><img src="${safeImgUrl(thumb)}" loading="lazy" alt="${d}" />${list.length > 1 ? `<span class="cal-count">${list.length}</span>` : ""}</div>`;
         } else {
           html += `<div class="cal-cell" data-iso="${iso}">${d}</div>`;
         }
@@ -6275,7 +6285,7 @@
                 <div class="fx-tile ${state.dualCamMode ? "active" : ""}" id="fxDualCamTile"><div class="fx-thumb">📸</div><span>2 Cam</span></div>
                 <div class="fx-tile ${state.polaroidStyle === "dark" ? "active" : ""}" data-fx-polaroid="dark"><div class="fx-thumb">🖼️</div><span>Polaroid Đen</span></div>
                 <div class="fx-tile ${state.polaroidStyle === "blur" ? "active" : ""}" data-fx-polaroid="blur"><div class="fx-thumb">🎞️</div><span>Mờ + Dính</span></div>
-                <div class="fx-tile ${state.rainOverlay ? "active" : ""}" class="fx-rain-tile"><div class="fx-thumb">🌧️</div><span>Nền Mưa</span></div>
+                <div class="fx-tile fx-rain-tile ${state.rainOverlay ? "active" : ""}"><div class="fx-thumb">🌧️</div><span>Nền Mưa</span></div>
                 ${fisheye ? `<div class="fx-tile ${state.activeFilter === fisheye.id ? "active" : ""}" data-fid="${fisheye.id}"><div class="fx-thumb">${fisheye.icon}</div><span>${fisheye.name}</span></div>` : ""}
               </div>
             </div>`;
@@ -6317,7 +6327,7 @@
             <div>
               <div class="fx-section-title">🎞️ Màu Phim &amp; Máy ảnh</div>
               <div class="fx-hscroll">
-                <div class="fx-tile ${state.rainOverlay ? "active" : ""}" class="fx-rain-tile"><div class="fx-thumb">🌧️</div><span>Nền Mưa</span></div>
+                <div class="fx-tile fx-rain-tile ${state.rainOverlay ? "active" : ""}"><div class="fx-thumb">🌧️</div><span>Nền Mưa</span></div>
                 ${films.filter((f) => f.id !== "none").map((f) => `<div class="fx-tile ${state.activeFilter === f.id ? "active" : ""}" data-fid="${f.id}"><div class="fx-thumb">${f.icon}</div><span>${f.name}</span></div>`).join("")}
               </div>
             </div>
@@ -7016,7 +7026,7 @@
           panel.innerHTML = `
             <div style="font-size:12px;font-weight:800;color:var(--gold);">🎨 4 màu chủ đạo rút từ ảnh (chạm để đổi nền)</div>
             <div style="display:flex;gap:8px;align-items:center;">
-              <input id="dynCapIcon" class="field-input" style="width:62px;padding:7px;text-align:center;font-size:13px;" placeholder="Icon" value="${state.caption.icon}" />
+              <input id="dynCapIcon" class="field-input" style="width:62px;padding:7px;text-align:center;font-size:13px;" placeholder="Icon" value="${escapeHtmlSafe(state.caption.icon)}" />
               <input id="dynCapText" class="field-input" style="flex:1;padding:7px 10px;font-size:13px;" placeholder="Nhập caption theo màu ảnh..." value="${state.caption.text.replace(/"/g, "&quot;")}" />
             </div>
             <div class="palette-swatch-row">
@@ -7081,8 +7091,8 @@
           : "");
       panel.innerHTML = `
         <div style="display:flex;gap:8px;align-items:center;">
-          <input id="dynCapIcon" class="field-input" style="width:66px;padding:8px;text-align:center;font-size:13px;" placeholder="Icon" value="${state.caption.icon}" />
-          <input id="dynCapText" class="field-input" style="flex:1;padding:8px 11px;font-size:13px;" placeholder="${cfg.placeholder}" value="${state.caption.text}" />
+          <input id="dynCapIcon" class="field-input" style="width:66px;padding:8px;text-align:center;font-size:13px;" placeholder="Icon" value="${escapeHtmlSafe(state.caption.icon)}" />
+          <input id="dynCapText" class="field-input" style="flex:1;padding:8px 11px;font-size:13px;" placeholder="${cfg.placeholder}" value="${escapeHtmlSafe(state.caption.text)}" />
         </div>
         ${aiBtnHtml}
       `;
@@ -8609,7 +8619,8 @@
       });
 
       // Hold preview to compare before/after AI
-      const showOrigPreview = () => {
+      const showOrigPreview = (e) => {
+        if (e?.target?.closest && e.target.closest("#captionPillBox, #capInlineInput")) return;
         if (state.originalBeforeAiUrl && !state.isVideo) {
           $("sendPreviewImg").src = state.originalBeforeAiUrl;
           $("aiCompareBadge").textContent = "👀 Đang xem ảnh gốc";
