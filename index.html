@@ -2492,12 +2492,14 @@
 
 
   <!-- PERSONAL TOOLS SHEET (AUTO 24/7, BATCH REACT, STREAK RECOVERY, SPAM CLEANER) -->
-  <div id="toolsSheet" class="sheet">
-    <div class="sheet-card" style="max-height:90vh;overflow-y:auto;">
-      <div class="sheet-header">
-        <div class="sheet-title">🧰 Personal Tools • Chủ Sở Hữu</div>
-        <button id="btnCloseToolsSheet" class="sheet-close">Đóng</button>
+  <div id="toolsSheet" class="sheet-backdrop">
+    <div class="sheet-panel" style="max-height:88dvh;">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:16px;font-weight:800;">🧰 Personal Tools • Chủ Sở Hữu</span>
+        <button id="btnCloseToolsSheet" class="btn-secondary" style="padding:6px 12px;font-size:12px;">Đóng</button>
       </div>
+      <div class="sheet-scroll">
       <div class="seg-tabs" id="toolsTabs" style="margin-bottom:12px;">
         <button class="seg-btn active" data-tooltab="auto">🤖 Auto 24/7</button>
         <button class="seg-btn" data-tooltab="react">🔥 Bắn Emoji</button>
@@ -2609,6 +2611,7 @@
         </div>
         <div id="spamReqsStatus" style="font-size:12px;color:var(--muted);"></div>
         <div id="spamReqsList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
       </div>
     </div>
   </div>
@@ -5462,21 +5465,35 @@
           if (aggTotal <= 0 && all.length >= 50) {
             (async () => {
               try {
-                let counted = 0, pTok = null;
-                for (let pg = 0; pg < SHARE_CAL_MAX_PAGES; pg++) {
-                  let u = `${WORKER_URL}/firestore-locket/history/${state.session.uid}/entries?orderBy=${encodeURIComponent("date desc")}&pageSize=300`;
-                  if (pTok) u += `&pageToken=${encodeURIComponent(pTok)}`;
-                  const rr = await fetch(u, { headers: { "Authorization": `Bearer ${token}` } });
-                  if (!rr.ok) break;
-                  const jj = await rr.json();
-                  const docs = (jj.documents || []).map(parseFirestoreMomentDoc).filter((m) => !m.user || m.user === state.session.uid);
+                let counted = all.length;
+                let lastDateField = fastQ.filter((x) => x.document).slice(-1)[0]?.document?.fields?.date || null;
+                for (let pg = 0; pg < 30 && lastDateField; pg++) {
+                  const tokNow = await ensureValidToken().catch(() => token);
+                  const rqRes = await fetch(`${WORKER_URL}/firestore-locket/history/${state.session.uid}:runQuery`, {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${tokNow}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      structuredQuery: {
+                        select: { fields: [{ fieldPath: "user" }, { fieldPath: "date" }] },
+                        from: [{ collectionId: "entries" }],
+                        where: myFilter,
+                        orderBy: [{ field: { fieldPath: "date" }, direction: "DESCENDING" }],
+                        startAt: { values: [lastDateField], before: false },
+                        limit: 500
+                      }
+                    })
+                  });
+                  if (!rqRes.ok) break;
+                  const rqRows = await rqRes.json();
+                  const docs = Array.isArray(rqRows) ? rqRows.filter((x) => x.document) : [];
+                  if (!docs.length) break;
                   counted += docs.length;
                   if (counted > state.calTotal) {
                     state.calTotal = counted;
                     if ($("calTotalCount")) $("calTotalCount").textContent = String(counted);
                   }
-                  pTok = jj.nextPageToken || null;
-                  if (!pTok) break;
+                  if (docs.length < 500) break;
+                  lastDateField = docs[docs.length - 1]?.document?.fields?.date || null;
                 }
               } catch (_) {}
             })();
@@ -5742,6 +5759,25 @@
             return { id: gid, name: `Nhóm #${idx + 1} (${String(gid).slice(-4)})` };
           }));
         }
+        await Promise.all(groups.slice(0, 12).map(async (g) => {
+          const gid = g.id || g.group_id || "";
+          if (!gid || (g.name && !String(g.name).startsWith("Nhóm #")) || g.title) return;
+          try {
+            const mRes = await callRpc("getGroupMessages", {
+              group_id: gid,
+              limit: { "@type": "type.googleapis.com/google.protobuf.Int64Value", value: "15" },
+              direction: "descending"
+            });
+            const md = mRes?.result?.data || mRes?.data || mRes?.result || {};
+            const msgs = Array.isArray(md.messages) ? md.messages : (Array.isArray(md.group_messages) ? md.group_messages : []);
+            const uids = [...new Set(msgs.map((m) => m.sender || m.user_uid || m.uid).filter((u) => u && u !== state.session.uid))];
+            const names = uids.map((u) => state.friendMap[u]?.name).filter(Boolean);
+            if (names.length) {
+              g.name = names.slice(0, 3).join(", ") + (names.length > 3 ? ` +${names.length - 3}` : "");
+              if (!g.members || !g.members.length) g.members = uids;
+            }
+          } catch (_) {}
+        }));
         state.groupList = groups;
         if (!state.groupList.length) {
           box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px;">Bạn chưa tham gia nhóm nào.</div>`;
@@ -6736,36 +6772,42 @@
       const isQuote = modeId === "gen_quote";
       const origLabel = btnEl ? btnEl.textContent : "";
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = "✨ AI đang nhìn ảnh & nghĩ câu..."; }
+      let errDetail = "";
       try {
         const b64 = await blobToSmallJpegBase64(state.capturedBlob, 512);
         let resultText = "";
         if (b64) {
           const token = await ensureValidToken();
+          const capHeaders = { "Content-Type": "application/json", "Authorization": `Bearer ${token}` };
+          if (state.adminPin) capHeaders["X-Admin-Pin"] = state.adminPin;
           const res = await fetch(`${WORKER_URL}/ai/caption`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+            headers: capHeaders,
             body: JSON.stringify({ imageBase64: b64, mode: isQuote ? "quote" : "breaking_news" })
           });
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.text) resultText = String(data.text).trim();
+          else errDetail = data?.error || `HTTP ${res.status}`;
+        } else {
+          errDetail = "Chưa có ảnh";
         }
         if (!resultText) {
           const bank = isQuote ? AI_QUOTE_FALLBACKS : AI_NEWS_FALLBACKS;
           resultText = bank[Math.floor(Math.random() * bank.length)];
-          showToast("Đã gợi ý nhanh (chế độ dự phòng)!");
+          showToast(`AI lỗi (${errDetail || "không phản hồi"}) — đã gợi ý nhanh!`, 4200);
         } else {
           showToast(isQuote ? "✨ AI đã chọn trích dẫn hợp ảnh!" : "✨ AI đã viết xong Tin nóng!");
         }
         state.caption.text = resultText;
         if ($("dynCapText")) $("dynCapText").value = resultText;
         updateCaptionPillUI();
-      } catch {
+      } catch (e) {
         const bank = isQuote ? AI_QUOTE_FALLBACKS : AI_NEWS_FALLBACKS;
         const pick = bank[Math.floor(Math.random() * bank.length)];
         state.caption.text = pick;
         if ($("dynCapText")) $("dynCapText").value = pick;
         updateCaptionPillUI();
-        showToast("Đã dùng gợi ý nhanh khi AI tạm bận!");
+        showToast(`AI lỗi (${e?.message || "mạng"}) — đã gợi ý nhanh!`, 4200);
       } finally {
         if (btnEl) { btnEl.disabled = false; btnEl.textContent = origLabel; }
       }
