@@ -2448,7 +2448,7 @@
               </button>
               <button id="btnAiWash" class="ai-wash-pill" title="Rửa ảnh AI">
                 <span>AI</span>
-                <span id="aiQuotaBadge">2/2</span>
+                <span id="aiQuotaBadge">∞</span>
               </button>
               <label id="btnCustomThumb" class="ai-wash-pill" style="display:none;cursor:pointer;" title="Locket 2 Mặt: Chọn ảnh bìa riêng cho Video">
                 <span>🖼️ Ảnh bìa</span>
@@ -2536,13 +2536,13 @@
       <!-- PANEL 4: PROFILE -->
       <div id="panelProfile" class="view-panel">
         <div class="card-box" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
-          <div style="font-size:11px;font-weight:900;letter-spacing:1px;color:var(--gold);background:var(--gold-soft);padding:5px 14px;border-radius:999px;">LOCKET GOLD • BẢN CHIA SẺ</div>
+          <div style="font-size:11px;font-weight:900;letter-spacing:1px;color:var(--gold);background:var(--gold-soft);padding:5px 14px;border-radius:999px;">LOCKET GOLD • BẢN CÁ NHÂN</div>
           <div id="profAvatarBig" class="avatar-btn" style="width:80px;height:80px;">💛</div>
           <div id="profNameLabel" style="font-size:20px;font-weight:800;">Người dùng Locket</div>
           <div id="profEmailLabel" style="font-size:12px;color:var(--muted);"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
             <span class="cam-pill-mini"><span id="profFriendCount">0</span> người bạn</span>
-            <span class="cam-pill-mini">AI hôm nay: <span id="profAiQuota">2/2</span></span>
+            <span class="cam-pill-mini">AI hôm nay: <span id="profAiQuota">∞</span></span>
           </div>
         </div>
 
@@ -2829,11 +2829,11 @@
         <button id="btnCloseToolsSheet" class="btn-secondary" style="padding:6px 12px;font-size:12px;">Đóng</button>
       </div>
       <div class="sheet-scroll">
-      <div class="seg-tabs" id="toolsTabs" style="margin-bottom:12px;">
-        <button class="seg-btn active" data-tooltab="auto">🤖 Auto 24/7</button>
-        <button class="seg-btn" data-tooltab="react">🔥 Bắn Emoji</button>
-        <button class="seg-btn" data-tooltab="streak">🩹 Cứu Chuỗi</button>
-        <button class="seg-btn" data-tooltab="spam">🧹 Dọn Rác</button>
+      <div class="seg-tabs" id="toolsTabs" style="width:100%;display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:12px;">
+        <button class="seg-tab active" data-tooltab="auto" style="padding:7px 4px;font-size:11px;white-space:nowrap;">🤖 Auto 24/7</button>
+        <button class="seg-tab" data-tooltab="react" style="padding:7px 4px;font-size:11px;white-space:nowrap;">🔥 Emoji</button>
+        <button class="seg-tab" data-tooltab="streak" style="padding:7px 4px;font-size:11px;white-space:nowrap;">🩹 Chuỗi</button>
+        <button class="seg-tab" data-tooltab="spam" style="padding:7px 4px;font-size:11px;white-space:nowrap;">🧹 Rác</button>
       </div>
 
       <!-- TAB 1: AUTO 24/7 CRON -->
@@ -3043,7 +3043,7 @@
       { id: "ai_cheek_kiss", cat: "Xu hướng & Hiệu ứng AI", icon: "💋", name: "Ôm & thơm má", prompt: "Keep the exact person in the foreground completely unchanged (same face, short black hair, skin, and clothes). On the side next to them, add only one young Japanese woman with a chin-length light-brown bob haircut and thin pink round eyeglasses leaning in to gently hug their shoulder and kiss their cheek. Same room background and natural flash lighting." },
       { id: "ai_grad", cat: "Xu hướng & Hiệu ứng AI", icon: "🎓", name: "Lễ Tốt Nghiệp", prompt: "Add celebratory graduation confetti and warm campus sunlight bokeh" }
 
-    ].concat([{"id": "pers_kontext_snow", "cat": "Hot & Cosplay AI", "icon": "❄️", "name": "Tuyết rơi phủ vật thể thật", "engine": "kontext", "prompt": "Add realistic soft white snowflakes falling gently in the air with subtle depth-of-field blur and light powdery snow resting naturally on the person shoulders, hair, and nearby surfaces, matching the original ambient lighting and keeping the exact face and background unchanged"}, {"id": "pers_kontext_okay_wig", "cat": "Goofy AI", "icon": "💛", "name": "Goofy • Tóc giả vàng Okay Wig", "engine": "kontext", "prompt": "Put a bright canary-yellow glossy synthetic bob-cut wig with smooth bangs neatly on the person head, matching natural indoor shadows and reflections while keeping their exact face, skin texture, and expression unchanged"}, {"id": "pers_kontext_influencer", "cat": "Goofy AI", "icon": "👄", "name": "Goofy • Môi căng bóng Influencer", "engine": "kontext", "prompt": "Apply natural-looking plump glossy rose-pink influencer lip gloss with soft specular highlights and subtle healthy skin glow while preserving the person exact facial structure, eyes, hair, and background"}, {"id": "pers_kontext_looksmaxxing", "cat": "Goofy AI", "icon": "🗿", "name": "Goofy • Góc hàm Looks-Maxxing", "engine": "kontext", "prompt": "Subtly sculpt a sharper, highly defined chiseled jawline and high cheekbones with realistic skin shading and natural lighting while keeping the person exact eyes, nose, hair, and identity recognizable"}, {"id": "pers_kontext_toothless", "cat": "Goofy AI", "icon": "😁", "name": "Goofy • Sún răng Toothless", "engine": "kontext", "prompt": "Give the person a funny natural open-mouth smile with one missing upper front tooth and realistic mouth shadows while keeping their exact face, eyes, and skin unchanged"}, {"id": "pers_kontext_byebrows", "cat": "Goofy AI", "icon": "😳", "name": "Goofy • Bay lông mày Bye Brows", "engine": "kontext", "prompt": "Cleanly remove the person eyebrows with smooth realistic forehead skin texture and natural pore detail matching the lighting while keeping their exact eyes, nose, lips, and hair unchanged"}, {"id": "pers_kontext_bald", "cat": "Looks AI", "icon": "🥚", "name": "Looks • Đầu trọc Bowling Ball", "engine": "kontext", "prompt": "Make the person completely bald with a smooth, natural-looking scalp showing realistic soft light specular sheen and natural skin tone matching their face, keeping their exact face, ears, and background unchanged"}, {"id": "pers_kontext_blonde_buzz", "cat": "Looks AI", "icon": "👱", "name": "Looks • Húi cua tẩy vàng Blonde & Bleached", "engine": "kontext", "prompt": "Give the person a crisp short bleached platinum-blonde buzz cut hairstyle with realistic fine hair texture and natural hairline shadows while keeping their exact face and background unchanged"}, {"id": "pers_kontext_beard", "cat": "Looks AI", "icon": "🧔", "name": "Looks • Râu quai nón Beard", "engine": "kontext", "prompt": "Add a thick, neatly groomed dark full beard and mustache with realistic individual facial hair strands and natural jaw shadow matching the room lighting and person hair color"}, {"id": "pers_kontext_bob_cut", "cat": "Looks AI", "icon": "💇", "name": "Looks • Tóc Bob nâu Bob Cut", "engine": "kontext", "prompt": "Give the person a soft wavy chestnut-brown chin-length bob haircut with natural hair volume, realistic strands, and soft shadows framing their face while preserving their exact facial features"}, {"id": "pers_kontext_buns", "cat": "Looks AI", "icon": "👧", "name": "Looks • 2 búi tóc Buns", "engine": "kontext", "prompt": "Add two cute fluffy double curly space buns on top of the person head with realistic hair strands, matching their exact natural hair color, lighting, and face"}, {"id": "pers_kontext_tatted", "cat": "Looks AI", "icon": "😎", "name": "Looks • Xăm mặt chữ Locket Tatted", "engine": "kontext", "prompt": "Add realistic dark-ink skin-blended face tattoos featuring small Gothic 'Locket' lettering above the eyebrow and a tiny teardrop tattoo under one eye, following natural skin contours and lighting"}, {"id": "pers_kontext_mohawk", "cat": "Looks AI", "icon": "🤘", "name": "Looks • Tóc mào gà Mohawk", "engine": "kontext", "prompt": "Give the person a bold textured spiked punk mohawk hairstyle down the center of the head with realistic hair strands and shaved sides while keeping their exact face"}, {"id": "pers_kontext_braces", "cat": "Looks AI", "icon": "😬", "name": "Looks • Niềng răng Braces", "engine": "kontext", "prompt": "Add realistic silver metallic orthodontic braces with tiny brackets and wire on the person teeth in a natural open smile, matching mouth lighting and keeping their exact face"}, {"id": "pers_kontext_slimed", "cat": "Tiệc & Celebrate", "icon": "🧪", "name": "Celebrate • Tạt Slime xanh Slimed", "engine": "kontext", "prompt": "Add thick glossy bright neon-green slime dripping playfully on the person hair, cheeks, and shoulders with realistic wet specular highlights while keeping their eyes and face clearly visible"}, {"id": "pers_kontext_princess", "cat": "Tiệc & Celebrate", "icon": "👑", "name": "Celebrate • Vương miện Princess", "engine": "kontext", "prompt": "Place an intricate sparkling silver princess tiara crown encrusted with tiny crystals and a pastel pink heart gem resting naturally on the person hair with soft metallic highlights"}, {"id": "pers_kontext_disco", "cat": "Tiệc & Celebrate", "icon": "🪩", "name": "Celebrate • Đèn tiệc Disco", "engine": "kontext", "prompt": "Add a shiny mirrored silver disco ball hanging at the top and soft colorful magenta, cyan, and gold disco light spots reflecting naturally across the background and clothes while keeping the face clear"}, {"id": "pers_kontext_cash", "cat": "Tiệc & Celebrate", "icon": "💸", "name": "Celebrate • Mưa tiền Ca$h Money", "engine": "kontext", "prompt": "Add crisp realistic US dollar bills fluttering in mid-air around the person at different depths with subtle natural motion blur and matching room lighting"}, {"id": "pers_kontext_birthday", "cat": "Tiệc & Celebrate", "icon": "🎉", "name": "Celebrate • Pháo giấy Happy Birthday", "engine": "kontext", "prompt": "Add colorful metallic birthday confetti, curled party streamers, and warm celebratory sparkles floating naturally in the air around the person without covering their face"}, {"id": "pers_kontext_cutesy", "cat": "Cute AI", "icon": "🎀", "name": "Cute • Má hồng tàn nhang Cutesy", "engine": "kontext", "prompt": "Add soft rosy peach blush on the cheeks, delicate natural light freckles across the nose, and subtle glossy lip tint matching the skin tone while keeping the person exact face"}, {"id": "pers_kontext_sticker_face", "cat": "Cute AI", "icon": "💖", "name": "Cute • Sticker Face tim pastel", "engine": "kontext", "prompt": "Place cute glossy 3D pastel pink, lavender, and butter-yellow heart stickers gently on the person cheeks following skin curvature and soft room lighting like a Korean photobooth"}, {"id": "pers_kontext_flower_crown", "cat": "Cute AI", "icon": "🌸", "name": "Cute • Vòng hoa Flower Crown", "engine": "kontext", "prompt": "Place a delicate handcrafted pastel pink, white, and baby-breath flower crown resting naturally on the person hair with soft petal shadows"}, {"id": "pers_kontext_love_bug", "cat": "Cute AI", "icon": "💛", "name": "Cute • Bờm tim vàng Love Bug", "engine": "kontext", "prompt": "Put a cute black headband with two bouncy glowing pastel-yellow plush heart antennae on the person head with realistic soft shadows on the hair"}, {"id": "pers_kontext_wedding", "cat": "Hóa Trang AI", "icon": "💍", "name": "Costumes • Đồ cưới Wedding", "engine": "kontext", "prompt": "Dress the person in tailored formal wedding attire — a crisp black tuxedo with bow tie or an elegant white lace bridal outfit with soft veil — matching room lighting while keeping their exact face"}, {"id": "pers_kontext_cowboy", "cat": "Hóa Trang AI", "icon": "🤠", "name": "Costumes • Cao bồi Cowboy & Cowgirl", "engine": "kontext", "prompt": "Put a weathered brown suede western cowboy hat on the person head and a black-and-white cow-print bandana around their neck with realistic fabric folds and shadows"}, {"id": "pers_kontext_giraffe", "cat": "Hóa Trang AI", "icon": "🦒", "name": "Costumes • Hươu cao cổ Giraffe", "engine": "kontext", "prompt": "Put a cozy plush spotted giraffe animal onesie hood with cute little ears and ossicones framing the person face warmly while keeping their exact face clearly visible"}, {"id": "pers_kontext_clown", "cat": "Hóa Trang AI", "icon": "🤡", "name": "Costumes • Chú hề Clown", "engine": "kontext", "prompt": "Put a fluffy colorful rainbow afro clown wig on the person head and a cute shiny round red clown nose while keeping their exact eyes, smile, and skin unchanged"}, {"id": "pers_kontext_easter_bunny", "cat": "Lễ Hội AI", "icon": "🐰", "name": "Holidays • Tai thỏ Easter Bunny", "engine": "kontext", "prompt": "Put a soft fluffy white fleece bunny-ears hoodie with pink inner ears framing the person head and shoulders naturally while keeping their exact face"}, {"id": "pers_kontext_easter_chick", "cat": "Lễ Hội AI", "icon": "🐥", "name": "Holidays • Gà con Easter Chick", "engine": "kontext", "prompt": "Put a cute fluffy butter-yellow baby chick plush hoodie with a tiny orange beak on top framing the person face while keeping their exact face"}, {"id": "pers_kontext_ginger_beard", "cat": "Lễ Hội AI", "icon": "🍀", "name": "Holidays • Râu đỏ Bearded", "engine": "kontext", "prompt": "Add a thick natural ginger-red full beard and mustache with realistic individual hairs and soft jaw shadow matching the ambient lighting"}, {"id": "pers_kontext_leprechaun", "cat": "Lễ Hội AI", "icon": "🎩", "name": "Holidays • Mũ xanh Leprechaun", "engine": "kontext", "prompt": "Put a classic emerald-green felt Leprechaun top hat with a black band and shiny gold buckle resting naturally on the person head"}, {"id": "pers_kontext_lucky_face", "cat": "Lễ Hội AI", "icon": "🍀", "name": "Holidays • Cỏ 4 lá Lucky Face", "engine": "kontext", "prompt": "Add cute glossy green four-leaf clover stickers on the person cheeks and lucky shamrock sparkles floating gently around them"}, {"id": "pers_kontext_sweet_hearts", "cat": "Lễ Hội AI", "icon": "💛", "name": "Holidays • Kẹo tim LOCKET Sweet Hearts", "engine": "kontext", "prompt": "Add cute pastel yellow conversation candy heart stickers with tiny red 'LOCKET' lettering floating playfully around the person without blocking their face"}, {"id": "pers_kontext_elf", "cat": "Lễ Hội AI", "icon": "🧝", "name": "Holidays • Mũ yêu tinh Elf", "engine": "kontext", "prompt": "Put a festive red-and-green striped felt Christmas elf hat with a tiny gold bell at the tip on the person head with realistic shadows"}, {"id": "pers_kontext_santa", "cat": "Lễ Hội AI", "icon": "🎅", "name": "Holidays • Mũ Noel + Tuyết Santa", "engine": "kontext", "prompt": "Put a plush red velvet Santa hat with fluffy white faux-fur trim resting naturally on the person hair, plus soft falling snowflakes matching the room warm lighting while keeping the exact face unchanged"}, {"id": "pers_kontext_frosty", "cat": "Lễ Hội AI", "icon": "❄️", "name": "Holidays • Tuyết băng Frosty", "engine": "kontext", "prompt": "Add sparkling translucent ice crystals, delicate frost around the edges, and gentle icy winter mist with cool crisp lighting while keeping the person exact face"}, {"id": "pers_travel_paris", "cat": "Hot & Cosplay AI", "icon": "🗼", "name": "Du lịch • Đêm Paris Tháp Eiffel", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a romantic Paris night riverside and glowing Eiffel Tower in soft bokeh"}, {"id": "pers_travel_tokyo", "cat": "Hot & Cosplay AI", "icon": "🏮", "name": "Du lịch • Phố đêm Tokyo mưa Neon", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a rainy Tokyo Shibuya night street with blurred neon signs"}, {"id": "pers_travel_xmas", "cat": "Hot & Cosplay AI", "icon": "🎄", "name": "Du lịch • Chợ Giáng Sinh tuyết rơi", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a cozy Christmas market at night with warm fairy lights and pine trees"}, {"id": "pers_travel_bali", "cat": "Hot & Cosplay AI", "icon": "🌅", "name": "Du lịch • Bãi biển Hoàng hôn Bali", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a golden hour tropical beach and ocean sunset"}, {"id": "pers_travel_concert", "cat": "Hot & Cosplay AI", "icon": "🎤", "name": "Du lịch • Sân khấu Concert ánh đèn", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a live music concert stage and crowd lightsticks"}, {"id": "pers_cf_snow", "cat": "Workers AI (Flux.2)", "icon": "🌨️", "name": "Tuyết rơi nhẹ (Cloudflare FLUX.2 • Free)", "engine": "cf_ai", "prompt": "soft falling snow flakes in the air and light frost on shoulders, cool winter atmosphere, realistic photo preserving the exact person"}, {"id": "pers_travel_seoul", "cat": "Hot & Cosplay AI", "icon": "🏔️", "name": "Du lịch • Đỉnh núi tuyết Hàn Quốc", "engine": "cf_ai", "prompt": "Keep the exact original person face, features, hair, and clothing unchanged; only replace the background behind them with snowy Korean mountain peaks under soft winter daylight"}, {"id": "pers_cf_neon", "cat": "Workers AI (Flux.2)", "icon": "🌃", "name": "Đèn Neon Đêm (Cloudflare FLUX.2 • Free)", "engine": "cf_ai", "prompt": "subtle pink and electric-blue neon ambient rim lighting and night city bokeh in the background, realistic photo preserving the exact face"}, {"id": "pers_cld_kidol", "cat": "Cloudinary Nhanh", "icon": "🌸", "name": "Màu K-Idol Sáng Da (Cloudinary Nhanh)", "engine": "cloudinary", "transformation": "", "prompt": "🌸 Màu K-Idol Sáng Da (Cloudinary Nhanh)"}, {"id": "pers_cld_fuji", "cat": "Cloudinary Nhanh", "icon": "🎞️", "name": "Màu Phim Fuji 98 (Cloudinary Nhanh)", "engine": "cloudinary", "transformation": "", "prompt": "🎞️ Màu Phim Fuji 98 (Cloudinary Nhanh)"}, {"id": "pers_cld_noir", "cat": "Cloudinary Nhanh", "icon": "🖤", "name": "Đen Trắng Điện Ảnh (Cloudinary Nhanh)", "engine": "cloudinary", "transformation": "", "prompt": "🖤 Đen Trắng Điện Ảnh (Cloudinary Nhanh)"}, {"id": "pers_gemini_snow", "cat": "Hot & Cosplay AI", "icon": "✨", "name": "Tuyết rơi (Gemini 2.5 Flash Image • Cần Billing)", "engine": "gemini", "prompt": "Add gentle realistic falling snow flakes and soft snow resting naturally on objects and shoulders while preserving the exact person"}, {"id": "pers_ai_grab", "cat": "Hot & Cosplay AI", "icon": "🟢", "name": "Tài Xế Grab (AI Free • Giữ Mặt)", "engine": "kontext", "prompt": "Keep the person exact face, expression, hairstyle, and background unchanged; dress them in a bright emerald-green and charcoal-black zip-up delivery rider windbreaker jacket with crisp white trim and a glossy emerald-green open-face motorbike helmet with white racing stripe, natural lighting"}, {"id": "pers_ai_xanh_sm", "cat": "Hot & Cosplay AI", "icon": "🩵", "name": "Tài Xế Xanh SM (AI Free • Giữ Mặt)", "engine": "kontext", "prompt": "Keep the person exact face, expression, hairstyle, and background unchanged; dress them in a vibrant cyan-turquoise collared polo shirt and matching cyan-turquoise windbreaker jacket with a small white V emblem on the chest and a sleek cyan-turquoise open-face helmet, natural lighting"}, {"id": "pers_ai_shopee_food", "cat": "Hot & Cosplay AI", "icon": "🛵", "name": "Nhân Viên ShopeeFood (AI Free • Giữ Mặt)", "engine": "kontext", "prompt": "Keep the person exact face, expression, hairstyle, and background unchanged; dress them in a vibrant bright-orange zip-up courier rider windbreaker jacket with white stripe accents and a glossy bright-orange open-face motorbike helmet, natural lighting"}, {"id": "pers_ai_jollibee", "cat": "Hot & Cosplay AI", "icon": "🐝", "name": "Nhân Viên Jollibee (AI Free • Giữ Mặt)", "engine": "kontext", "prompt": "Keep the person exact face, expression, hairstyle, and background unchanged; dress them in a bright crimson-red short-sleeve crew polo shirt with yellow shoulder panels, small chest name tag, and a dark navy waist apron, natural indoor lighting"}, {"id": "pers_ai_tai_tho", "cat": "Hot & Cosplay AI", "icon": "🐰", "name": "Bờm Tai Thỏ Fluffy", "engine": "kontext", "prompt": "Keep the person exact face, expression, pose, and background unchanged, and place a cute fluffy white and soft pink plush bunny ears headband sitting naturally on top of their head with soft shadows"}, {"id": "pers_ai_mu_ngu_khoc", "cat": "Hot & Cosplay AI", "icon": "😭", "name": "Mũ Ngủ Khóc Nhè", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged, and add a cute cream-colored cozy nightcap hat with a light blue pom-pom, thin round black glasses, and playful stylized cartoon teardrops on the cheeks"}, {"id": "pers_ai_nak_ve_than", "cat": "Hot & Cosplay AI", "icon": "⚔️", "name": "Cosplay Nakroth Vệ Thần", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged; give them spiky silver-white layered hair with long side locks, a sharp black tailored blazer with white piping, crisp white dress shirt, royal-blue necktie with a small gold four-point star pin, and realistic fabric folds"}, {"id": "pers_ai_gojo_satoru", "cat": "Hot & Cosplay AI", "icon": "🕶️", "name": "Cosplay Gojo Satoru", "engine": "kontext", "prompt": "Keep the person exact pose and background unchanged; give them spiky silver-white hair, a sleek black satin eye mask band over the eyes, and a dark navy high-collar tailored jacket"}, {"id": "pers_ai_rose_flower", "cat": "Hot & Cosplay AI", "icon": "🌹", "name": "Ngậm Hoa Hồng", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged, holding a single fresh red rose stem gently in their mouth"}, {"id": "pers_ai_harry_potter", "cat": "Hot & Cosplay AI", "icon": "🪄", "name": "Phù Thủy Hogwarts", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged, wearing a classic dark wizard academy robe with a burgundy and gold striped scarf and tie"}, {"id": "pers_ai_minecraft", "cat": "Hot & Cosplay AI", "icon": "🧱", "name": "Thế Giới Minecraft 3D", "engine": "kontext", "prompt": "Keep the scene composition and person pose while rendering the entire portrait and background in colorful 3D blocky voxel cube art style"}, {"id": "pers_ai_fireworks", "cat": "Hot & Cosplay AI", "icon": "🎆", "name": "Pháo Hoa Rực Rỡ", "engine": "kontext", "prompt": "Keep the person exact face, pose, and foreground unchanged while filling the night sky background with vibrant exploding fireworks casting colorful ambient light."}, {"id": "pers_ai_ocean_underwater", "cat": "Hot & Cosplay AI", "icon": "🌊", "name": "Thủy Cung Đại Dương", "engine": "kontext", "prompt": "Keep the person exact face and pose while transforming the surrounding environment into a dreamy underwater ocean scene with soft light rays and tiny bubbles."}, {"id": "pers_ai_golden_hour", "cat": "Hot & Cosplay AI", "icon": "🌅", "name": "Nắng Hoàng Hôn Golden Hour", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged, bathed in warm cinematic golden hour sunset sunlight with soft lens glow."}, {"id": "pers_ai_watercolor_art", "cat": "Hot & Cosplay AI", "icon": "🎨", "name": "Tranh Màu Nước", "engine": "kontext", "prompt": "Keep the exact composition, person pose, and expression while rendering the entire photo as a delicate artistic watercolor painting with soft brush strokes."}]);
+    ].concat([{"id": "pers_kontext_snow", "cat": "Hot & Cosplay AI", "icon": "❄️", "name": "Tuyết rơi phủ vật thể thật", "engine": "kontext", "prompt": "Add realistic soft white snowflakes falling gently in the air with subtle depth-of-field blur and light powdery snow resting naturally on the person shoulders, hair, and nearby surfaces, matching the original ambient lighting and keeping the exact face and background unchanged"}, {"id": "pers_kontext_okay_wig", "cat": "Goofy AI", "icon": "💛", "name": "Goofy • Tóc giả vàng Okay Wig", "engine": "kontext", "prompt": "Put a bright canary-yellow glossy synthetic bob-cut wig with smooth bangs neatly on the person head, matching natural indoor shadows and reflections while keeping their exact face, skin texture, and expression unchanged"}, {"id": "pers_kontext_influencer", "cat": "Goofy AI", "icon": "👄", "name": "Goofy • Môi căng bóng Influencer", "engine": "kontext", "prompt": "Apply natural-looking plump glossy rose-pink influencer lip gloss with soft specular highlights and subtle healthy skin glow while preserving the person exact facial structure, eyes, hair, and background"}, {"id": "pers_kontext_looksmaxxing", "cat": "Goofy AI", "icon": "🗿", "name": "Goofy • Góc hàm Looks-Maxxing", "engine": "kontext", "prompt": "Subtly sculpt a sharper, highly defined chiseled jawline and high cheekbones with realistic skin shading and natural lighting while keeping the person exact eyes, nose, hair, and identity recognizable"}, {"id": "pers_kontext_toothless", "cat": "Goofy AI", "icon": "😁", "name": "Goofy • Sún răng Toothless", "engine": "kontext", "prompt": "Give the person a funny natural open-mouth smile with one missing upper front tooth and realistic mouth shadows while keeping their exact face, eyes, and skin unchanged"}, {"id": "pers_kontext_byebrows", "cat": "Goofy AI", "icon": "😳", "name": "Goofy • Bay lông mày Bye Brows", "engine": "kontext", "prompt": "Cleanly remove the person eyebrows with smooth realistic forehead skin texture and natural pore detail matching the lighting while keeping their exact eyes, nose, lips, and hair unchanged"}, {"id": "pers_kontext_bald", "cat": "Looks AI", "icon": "🥚", "name": "Looks • Đầu trọc Bowling Ball", "engine": "kontext", "prompt": "Make the person completely bald with a smooth, natural-looking scalp showing realistic soft light specular sheen and natural skin tone matching their face, keeping their exact face, ears, and background unchanged"}, {"id": "pers_kontext_blonde_buzz", "cat": "Looks AI", "icon": "👱", "name": "Looks • Húi cua tẩy vàng Blonde & Bleached", "engine": "kontext", "prompt": "Give the person a crisp short bleached platinum-blonde buzz cut hairstyle with realistic fine hair texture and natural hairline shadows while keeping their exact face and background unchanged"}, {"id": "pers_kontext_beard", "cat": "Looks AI", "icon": "🧔", "name": "Looks • Râu quai nón Beard", "engine": "kontext", "prompt": "Add a thick, neatly groomed dark full beard and mustache with realistic individual facial hair strands and natural jaw shadow matching the room lighting and person hair color"}, {"id": "pers_kontext_bob_cut", "cat": "Looks AI", "icon": "💇", "name": "Looks • Tóc Bob nâu Bob Cut", "engine": "kontext", "prompt": "Give the person a soft wavy chestnut-brown chin-length bob haircut with natural hair volume, realistic strands, and soft shadows framing their face while preserving their exact facial features"}, {"id": "pers_kontext_buns", "cat": "Looks AI", "icon": "👧", "name": "Looks • 2 búi tóc Buns", "engine": "kontext", "prompt": "Add two cute fluffy double curly space buns on top of the person head with realistic hair strands, matching their exact natural hair color, lighting, and face"}, {"id": "pers_kontext_tatted", "cat": "Looks AI", "icon": "😎", "name": "Looks • Xăm mặt chữ Locket Tatted", "engine": "kontext", "prompt": "Add realistic dark-ink skin-blended face tattoos featuring small Gothic 'Locket' lettering above the eyebrow and a tiny teardrop tattoo under one eye, following natural skin contours and lighting"}, {"id": "pers_kontext_mohawk", "cat": "Looks AI", "icon": "🤘", "name": "Looks • Tóc mào gà Mohawk", "engine": "kontext", "prompt": "Give the person a bold textured spiked punk mohawk hairstyle down the center of the head with realistic hair strands and shaved sides while keeping their exact face"}, {"id": "pers_kontext_braces", "cat": "Looks AI", "icon": "😬", "name": "Looks • Niềng răng Braces", "engine": "kontext", "prompt": "Add realistic silver metallic orthodontic braces with tiny brackets and wire on the person teeth in a natural open smile, matching mouth lighting and keeping their exact face"}, {"id": "pers_kontext_slimed", "cat": "Tiệc & Celebrate", "icon": "🧪", "name": "Celebrate • Tạt Slime xanh Slimed", "engine": "kontext", "prompt": "Add thick glossy bright neon-green slime dripping playfully on the person hair, cheeks, and shoulders with realistic wet specular highlights while keeping their eyes and face clearly visible"}, {"id": "pers_kontext_princess", "cat": "Tiệc & Celebrate", "icon": "👑", "name": "Celebrate • Vương miện Princess", "engine": "kontext", "prompt": "Place an intricate sparkling silver princess tiara crown encrusted with tiny crystals and a pastel pink heart gem resting naturally on the person hair with soft metallic highlights"}, {"id": "pers_kontext_disco", "cat": "Tiệc & Celebrate", "icon": "🪩", "name": "Celebrate • Đèn tiệc Disco", "engine": "kontext", "prompt": "Add a shiny mirrored silver disco ball hanging at the top and soft colorful magenta, cyan, and gold disco light spots reflecting naturally across the background and clothes while keeping the face clear"}, {"id": "pers_kontext_cash", "cat": "Tiệc & Celebrate", "icon": "💸", "name": "Celebrate • Mưa tiền Ca$h Money", "engine": "kontext", "prompt": "Add crisp realistic US dollar bills fluttering in mid-air around the person at different depths with subtle natural motion blur and matching room lighting"}, {"id": "pers_kontext_birthday", "cat": "Tiệc & Celebrate", "icon": "🎉", "name": "Celebrate • Pháo giấy Happy Birthday", "engine": "kontext", "prompt": "Add colorful metallic birthday confetti, curled party streamers, and warm celebratory sparkles floating naturally in the air around the person without covering their face"}, {"id": "pers_kontext_cutesy", "cat": "Cute AI", "icon": "🎀", "name": "Cute • Má hồng tàn nhang Cutesy", "engine": "kontext", "prompt": "Add soft rosy peach blush on the cheeks, delicate natural light freckles across the nose, and subtle glossy lip tint matching the skin tone while keeping the person exact face"}, {"id": "pers_kontext_sticker_face", "cat": "Cute AI", "icon": "💖", "name": "Cute • Sticker Face tim pastel", "engine": "kontext", "prompt": "Place cute glossy 3D pastel pink, lavender, and butter-yellow heart stickers gently on the person cheeks following skin curvature and soft room lighting like a Korean photobooth"}, {"id": "pers_kontext_flower_crown", "cat": "Cute AI", "icon": "🌸", "name": "Cute • Vòng hoa Flower Crown", "engine": "kontext", "prompt": "Place a delicate handcrafted pastel pink, white, and baby-breath flower crown resting naturally on the person hair with soft petal shadows"}, {"id": "pers_kontext_love_bug", "cat": "Cute AI", "icon": "💛", "name": "Cute • Bờm tim vàng Love Bug", "engine": "kontext", "prompt": "Put a cute black headband with two bouncy glowing pastel-yellow plush heart antennae on the person head with realistic soft shadows on the hair"}, {"id": "pers_kontext_wedding", "cat": "Hóa Trang AI", "icon": "💍", "name": "Costumes • Đồ cưới Wedding", "engine": "kontext", "prompt": "Dress the person in tailored formal wedding attire — a crisp black tuxedo with bow tie or an elegant white lace bridal outfit with soft veil — matching room lighting while keeping their exact face"}, {"id": "pers_kontext_cowboy", "cat": "Hóa Trang AI", "icon": "🤠", "name": "Costumes • Cao bồi Cowboy & Cowgirl", "engine": "kontext", "prompt": "Put a weathered brown suede western cowboy hat on the person head and a black-and-white cow-print bandana around their neck with realistic fabric folds and shadows"}, {"id": "pers_kontext_giraffe", "cat": "Hóa Trang AI", "icon": "🦒", "name": "Costumes • Hươu cao cổ Giraffe", "engine": "kontext", "prompt": "Put a cozy plush spotted giraffe animal onesie hood with cute little ears and ossicones framing the person face warmly while keeping their exact face clearly visible"}, {"id": "pers_kontext_clown", "cat": "Hóa Trang AI", "icon": "🤡", "name": "Costumes • Chú hề Clown", "engine": "kontext", "prompt": "Put a fluffy colorful rainbow afro clown wig on the person head and a cute shiny round red clown nose while keeping their exact eyes, smile, and skin unchanged"}, {"id": "pers_kontext_easter_bunny", "cat": "Lễ Hội AI", "icon": "🐰", "name": "Holidays • Tai thỏ Easter Bunny", "engine": "kontext", "prompt": "Put a soft fluffy white fleece bunny-ears hoodie with pink inner ears framing the person head and shoulders naturally while keeping their exact face"}, {"id": "pers_kontext_easter_chick", "cat": "Lễ Hội AI", "icon": "🐥", "name": "Holidays • Gà con Easter Chick", "engine": "kontext", "prompt": "Put a cute fluffy butter-yellow baby chick plush hoodie with a tiny orange beak on top framing the person face while keeping their exact face"}, {"id": "pers_kontext_ginger_beard", "cat": "Lễ Hội AI", "icon": "🍀", "name": "Holidays • Râu đỏ Bearded", "engine": "kontext", "prompt": "Add a thick natural ginger-red full beard and mustache with realistic individual hairs and soft jaw shadow matching the ambient lighting"}, {"id": "pers_kontext_leprechaun", "cat": "Lễ Hội AI", "icon": "🎩", "name": "Holidays • Mũ xanh Leprechaun", "engine": "kontext", "prompt": "Put a classic emerald-green felt Leprechaun top hat with a black band and shiny gold buckle resting naturally on the person head"}, {"id": "pers_kontext_lucky_face", "cat": "Lễ Hội AI", "icon": "🍀", "name": "Holidays • Cỏ 4 lá Lucky Face", "engine": "kontext", "prompt": "Add cute glossy green four-leaf clover stickers on the person cheeks and lucky shamrock sparkles floating gently around them"}, {"id": "pers_kontext_sweet_hearts", "cat": "Lễ Hội AI", "icon": "💛", "name": "Holidays • Kẹo tim LOCKET Sweet Hearts", "engine": "kontext", "prompt": "Add cute pastel yellow conversation candy heart stickers with tiny red 'LOCKET' lettering floating playfully around the person without blocking their face"}, {"id": "pers_kontext_elf", "cat": "Lễ Hội AI", "icon": "🧝", "name": "Holidays • Mũ yêu tinh Elf", "engine": "kontext", "prompt": "Put a festive red-and-green striped felt Christmas elf hat with a tiny gold bell at the tip on the person head with realistic shadows"}, {"id": "pers_kontext_santa", "cat": "Lễ Hội AI", "icon": "🎅", "name": "Holidays • Mũ Noel + Tuyết Santa", "engine": "kontext", "prompt": "Put a plush red velvet Santa hat with fluffy white faux-fur trim resting naturally on the person hair, plus soft falling snowflakes matching the room warm lighting while keeping the exact face unchanged"}, {"id": "pers_kontext_frosty", "cat": "Lễ Hội AI", "icon": "❄️", "name": "Holidays • Tuyết băng Frosty", "engine": "kontext", "prompt": "Add sparkling translucent ice crystals, delicate frost around the edges, and gentle icy winter mist with cool crisp lighting while keeping the person exact face"}, {"id": "pers_travel_paris", "cat": "Hot & Cosplay AI", "icon": "🗼", "name": "Du lịch • Đêm Paris Tháp Eiffel", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a romantic Paris night riverside and glowing Eiffel Tower in soft bokeh"}, {"id": "pers_travel_tokyo", "cat": "Hot & Cosplay AI", "icon": "🏮", "name": "Du lịch • Phố đêm Tokyo mưa Neon", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a rainy Tokyo Shibuya night street with blurred neon signs"}, {"id": "pers_travel_xmas", "cat": "Hot & Cosplay AI", "icon": "🎄", "name": "Du lịch • Chợ Giáng Sinh tuyết rơi", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a cozy Christmas market at night with warm fairy lights and pine trees"}, {"id": "pers_travel_bali", "cat": "Hot & Cosplay AI", "icon": "🌅", "name": "Du lịch • Bãi biển Hoàng hôn Bali", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a golden hour tropical beach and ocean sunset"}, {"id": "pers_travel_concert", "cat": "Hot & Cosplay AI", "icon": "🎤", "name": "Du lịch • Sân khấu Concert ánh đèn", "engine": "kontext", "prompt": "Keep the exact original person, face, eyes, nose, mouth, skin tone, hair, and clothing completely unchanged; only replace the background behind them with a live music concert stage and crowd lightsticks"}, {"id": "pers_cf_snow", "cat": "Workers AI (Flux.2)", "icon": "🌨️", "name": "Tuyết rơi nhẹ (Cloudflare FLUX.2 • Free)", "engine": "cf_ai", "prompt": "soft falling snow flakes in the air and light frost on shoulders, cool winter atmosphere, realistic photo preserving the exact person"}, {"id": "pers_travel_seoul", "cat": "Hot & Cosplay AI", "icon": "🏔️", "name": "Du lịch • Đỉnh núi tuyết Hàn Quốc", "engine": "cf_ai", "prompt": "Keep the exact original person face, features, hair, and clothing unchanged; only replace the background behind them with snowy Korean mountain peaks under soft winter daylight"}, {"id": "pers_cf_neon", "cat": "Workers AI (Flux.2)", "icon": "🌃", "name": "Đèn Neon Đêm (Cloudflare FLUX.2 • Free)", "engine": "cf_ai", "prompt": "subtle pink and electric-blue neon ambient rim lighting and night city bokeh in the background, realistic photo preserving the exact face"}, {"id": "pers_cld_kidol", "cat": "Cloudinary Nhanh", "icon": "🌸", "name": "Màu K-Idol Sáng Da (Cloudinary Nhanh)", "engine": "cloudinary", "transformation": "c_fill,w_1080,h_1080,e_improve,e_brightness:12,e_vibrance:20,e_tint:15:ffb6c1,f_webp,q_88", "prompt": "🌸 Màu K-Idol Sáng Da (Cloudinary Nhanh)"}, {"id": "pers_cld_fuji", "cat": "Cloudinary Nhanh", "icon": "🎞️", "name": "Màu Phim Fuji 98 (Cloudinary Nhanh)", "engine": "cloudinary", "transformation": "c_fill,w_1080,h_1080,e_art:incognito,e_contrast:10,e_vibrance:18,f_webp,q_88", "prompt": "🎞️ Màu Phim Fuji 98 (Cloudinary Nhanh)"}, {"id": "pers_cld_noir", "cat": "Cloudinary Nhanh", "icon": "🖤", "name": "Đen Trắng Điện Ảnh (Cloudinary Nhanh)", "engine": "cloudinary", "transformation": "c_fill,w_1080,h_1080,e_grayscale,e_contrast:35,e_vignette:35,f_webp,q_88", "prompt": "🖤 Đen Trắng Điện Ảnh (Cloudinary Nhanh)"}, {"id": "pers_gemini_snow", "cat": "Hot & Cosplay AI", "icon": "✨", "name": "Tuyết rơi (Gemini 2.5 Flash Image • Cần Billing)", "engine": "gemini", "prompt": "Add gentle realistic falling snow flakes and soft snow resting naturally on objects and shoulders while preserving the exact person"}, {"id": "pers_ai_grab", "cat": "Hot & Cosplay AI", "icon": "🟢", "name": "Tài Xế Grab (AI Free • Giữ Mặt)", "engine": "kontext", "prompt": "Keep the person exact face, expression, hairstyle, and background unchanged; dress them in a bright emerald-green and charcoal-black zip-up delivery rider windbreaker jacket with crisp white trim and a glossy emerald-green open-face motorbike helmet with white racing stripe, natural lighting"}, {"id": "pers_ai_xanh_sm", "cat": "Hot & Cosplay AI", "icon": "🩵", "name": "Tài Xế Xanh SM (AI Free • Giữ Mặt)", "engine": "kontext", "prompt": "Keep the person exact face, expression, hairstyle, and background unchanged; dress them in a vibrant cyan-turquoise collared polo shirt and matching cyan-turquoise windbreaker jacket with a small white V emblem on the chest and a sleek cyan-turquoise open-face helmet, natural lighting"}, {"id": "pers_ai_shopee_food", "cat": "Hot & Cosplay AI", "icon": "🛵", "name": "Nhân Viên ShopeeFood (AI Free • Giữ Mặt)", "engine": "kontext", "prompt": "Keep the person exact face, expression, hairstyle, and background unchanged; dress them in a vibrant bright-orange zip-up courier rider windbreaker jacket with white stripe accents and a glossy bright-orange open-face motorbike helmet, natural lighting"}, {"id": "pers_ai_jollibee", "cat": "Hot & Cosplay AI", "icon": "🐝", "name": "Nhân Viên Jollibee (AI Free • Giữ Mặt)", "engine": "kontext", "prompt": "Keep the person exact face, expression, hairstyle, and background unchanged; dress them in a bright crimson-red short-sleeve crew polo shirt with yellow shoulder panels, small chest name tag, and a dark navy waist apron, natural indoor lighting"}, {"id": "pers_ai_tai_tho", "cat": "Hot & Cosplay AI", "icon": "🐰", "name": "Bờm Tai Thỏ Fluffy", "engine": "kontext", "prompt": "Keep the person exact face, expression, pose, and background unchanged, and place a cute fluffy white and soft pink plush bunny ears headband sitting naturally on top of their head with soft shadows"}, {"id": "pers_ai_mu_ngu_khoc", "cat": "Hot & Cosplay AI", "icon": "😭", "name": "Mũ Ngủ Khóc Nhè", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged, and add a cute cream-colored cozy nightcap hat with a light blue pom-pom, thin round black glasses, and playful stylized cartoon teardrops on the cheeks"}, {"id": "pers_ai_nak_ve_than", "cat": "Hot & Cosplay AI", "icon": "⚔️", "name": "Cosplay Nakroth Vệ Thần", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged; give them spiky silver-white layered hair with long side locks, a sharp black tailored blazer with white piping, crisp white dress shirt, royal-blue necktie with a small gold four-point star pin, and realistic fabric folds"}, {"id": "pers_ai_gojo_satoru", "cat": "Hot & Cosplay AI", "icon": "🕶️", "name": "Cosplay Gojo Satoru", "engine": "kontext", "prompt": "Keep the person exact pose and background unchanged; give them spiky silver-white hair, a sleek black satin eye mask band over the eyes, and a dark navy high-collar tailored jacket"}, {"id": "pers_ai_rose_flower", "cat": "Hot & Cosplay AI", "icon": "🌹", "name": "Ngậm Hoa Hồng", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged, holding a single fresh red rose stem gently in their mouth"}, {"id": "pers_ai_harry_potter", "cat": "Hot & Cosplay AI", "icon": "🪄", "name": "Phù Thủy Hogwarts", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged, wearing a classic dark wizard academy robe with a burgundy and gold striped scarf and tie"}, {"id": "pers_ai_minecraft", "cat": "Hot & Cosplay AI", "icon": "🧱", "name": "Thế Giới Minecraft 3D", "engine": "kontext", "prompt": "Keep the scene composition and person pose while rendering the entire portrait and background in colorful 3D blocky voxel cube art style"}, {"id": "pers_ai_fireworks", "cat": "Hot & Cosplay AI", "icon": "🎆", "name": "Pháo Hoa Rực Rỡ", "engine": "kontext", "prompt": "Keep the person exact face, pose, and foreground unchanged while filling the night sky background with vibrant exploding fireworks casting colorful ambient light."}, {"id": "pers_ai_ocean_underwater", "cat": "Hot & Cosplay AI", "icon": "🌊", "name": "Thủy Cung Đại Dương", "engine": "kontext", "prompt": "Keep the person exact face and pose while transforming the surrounding environment into a dreamy underwater ocean scene with soft light rays and tiny bubbles."}, {"id": "pers_ai_golden_hour", "cat": "Hot & Cosplay AI", "icon": "🌅", "name": "Nắng Hoàng Hôn Golden Hour", "engine": "kontext", "prompt": "Keep the person exact face, pose, and background unchanged, bathed in warm cinematic golden hour sunset sunlight with soft lens glow."}, {"id": "pers_ai_watercolor_art", "cat": "Hot & Cosplay AI", "icon": "🎨", "name": "Tranh Màu Nước", "engine": "kontext", "prompt": "Keep the exact composition, person pose, and expression while rendering the entire photo as a delicate artistic watercolor painting with soft brush strokes."}]);
 
     const state = {
       session: null,
@@ -4082,9 +4082,9 @@
       updateBoothModeUI();
       enterSendStage(blob, false);
       if (state.pendingAiStyle) {
-        const p = state.pendingAiStyle.prompt;
+        const st = state.pendingAiStyle;
         state.pendingAiStyle = null;
-        runAiEffect(p);
+        runAiEffect(st.prompt, st.engine || "kontext", st.transformation || "");
       }
     }
 
@@ -4223,9 +4223,9 @@
             enterSendStage(blob, false);
           }
           if (state.pendingAiStyle) {
-            const p = state.pendingAiStyle.prompt;
+            const st = state.pendingAiStyle;
             state.pendingAiStyle = null;
-            runAiEffect(p);
+            runAiEffect(st.prompt, st.engine || "kontext", st.transformation || "");
           }
         } finally {
           state.boothCapturing = false;
@@ -5413,7 +5413,8 @@
       }
       if (!initRes.ok || !initJson.uploadUrl) {
         const em = typeof initJson.error === "string" ? initJson.error : (initJson.error?.message || initTxt || `HTTP ${initRes.status}`);
-        throw new Error(`Khởi tạo upload lỗi (${initRes.status}): ${em}`);
+        const det = initJson.details ? ` — ${String(initJson.details).slice(0, 160)}` : "";
+        throw new Error(`Khởi tạo upload lỗi (${initRes.status}): ${em}${det}`);
       }
       const putRes = await fetch(`${WORKER_URL}/storage/upload`, {
         method: "PUT",
@@ -5555,16 +5556,25 @@
         const token = await ensureValidToken();
         const aiHeaders = { "Content-Type": "application/json", "Authorization": `Bearer ${token}` };
         if (state.adminPin) aiHeaders["X-Admin-Pin"] = state.adminPin;
-        const aiEndpoint = engine === "cf" ? "/ai/cf-img2img" : (engine === "cloudinary" ? "/cloudinary/filter" : "/ai/kontext");
+        const isCfEngine = engine === "cf" || engine === "cf_ai";
+        const aiEndpoint = isCfEngine ? "/ai/cf-img2img" : (engine === "cloudinary" ? "/cloudinary/filter" : "/ai/kontext");
         const aiPayload = engine === "cloudinary"
           ? { imageBase64: dataUrl, transformation: transformation || "c_fill,w_1080,h_1080,e_improve,e_vibrance:30,f_webp,q_88" }
           : { imageBase64: dataUrl, effectPrompt: promptText };
-        const res = await fetch(`${WORKER_URL}${aiEndpoint}`, {
+        let res = await fetch(`${WORKER_URL}${aiEndpoint}`, {
           method: "POST",
           headers: aiHeaders,
           body: JSON.stringify(aiPayload)
         });
-        const json = await res.json();
+        let json = await res.json().catch(() => ({}));
+        if (isCfEngine && (!res.ok || !json.imageBase64)) {
+          res = await fetch(`${WORKER_URL}/ai/kontext`, {
+            method: "POST",
+            headers: aiHeaders,
+            body: JSON.stringify({ imageBase64: dataUrl, effectPrompt: promptText })
+          });
+          json = await res.json().catch(() => ({}));
+        }
         if (!res.ok || !json.imageBase64) throw new Error(json.error || "AI xử lý thất bại");
         const mime = json.mimeType || "image/jpeg";
         const byteStr = atob(json.imageBase64);
@@ -6048,13 +6058,35 @@
       }
     }
 
+    function getMomentDayIsoVN(item) {
+      const rec = String(
+        item?.streak_recovery_yyyymmdd ||
+        item?.streak_date ||
+        item?.update_streak_for_yyyymmdd?.value ||
+        item?.update_streak_for_yyyymmdd ||
+        ""
+      ).replace(/\D/g, "");
+      if (rec.length === 8) {
+        return `${rec.slice(0, 4)}-${rec.slice(4, 6)}-${rec.slice(6, 8)}`;
+      }
+      const ovRec = (item?.overlays || [])
+        .map((o) => String(o?.overlay_id || "").match(/(\d{8})/)?.[1])
+        .find(Boolean);
+      if (ovRec) {
+        return `${ovRec.slice(0, 4)}-${ovRec.slice(4, 6)}-${ovRec.slice(6, 8)}`;
+      }
+      let sec = item?.date?._seconds;
+      if (!sec && typeof item?.date === "string") sec = Math.floor(Date.parse(item.date) / 1000);
+      if (!sec) return "";
+      return new Date((sec + 7 * 3600) * 1000).toISOString().slice(0, 10);
+    }
+
     function computeStreakFromMoments(moments) {
       if (!moments || !moments.length) return 0;
       const daySet = new Set();
       moments.forEach((m) => {
-        let sec = m?.date?._seconds;
-        if (!sec && typeof m?.date === "string") sec = Math.floor(Date.parse(m.date) / 1000);
-        if (sec) daySet.add(new Date((sec + 7 * 3600) * 1000).toISOString().slice(0, 10));
+        const iso = getMomentDayIsoVN(m);
+        if (iso) daySet.add(iso);
       });
       const nowMs = Date.now() + 7 * 3600 * 1000;
       let cursor = new Date(nowMs);
@@ -6123,8 +6155,8 @@
         let all = [], pageTok = null, streakVal = 0;
         try {
           const stRes = await callRpc("getLatestMomentV2", { excluded_users: [], fetch_streak: true, should_count_missed_moments: false });
-          const stObj = stRes?.result?.streak || stRes?.result?.data?.streak;
-          if (stObj) streakVal = parseInt(stObj.count || stObj.current || stObj.longest || "0", 10) || 0;
+          const stObj = stRes?.result?.data?.streak || stRes?.result?.streak || stRes?.streak;
+          if (stObj) streakVal = parseInt(stObj.count || stObj.current_streak || stObj.current || stObj.streak_count || stObj.longest || "0", 10) || 0;
         } catch {}
 
         if (!streakVal) {
@@ -6304,11 +6336,7 @@
         $("calStreakCount").textContent = String(streakVal);
         if ($("calTodayStreakStatus")) {
           const todayIsoVN = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-          const postedToday = all.some((it) => {
-            let s = it?.date?._seconds;
-            if (!s && typeof it?.date === "string") s = Math.floor(Date.parse(it.date) / 1000);
-            return s && new Date((s + 7 * 3600) * 1000).toISOString().slice(0, 10) === todayIsoVN;
-          });
+          const postedToday = all.some((it) => getMomentDayIsoVN(it) === todayIsoVN);
           $("calTodayStreakStatus").innerHTML = postedToday
             ? `<span style="color:#4ade80;">✅ Đã giữ chuỗi hôm nay (${todayIsoVN.slice(8,10)}/${todayIsoVN.slice(5,7)})</span>`
             : `<span style="color:#fbbf24;">⚠️ Hôm nay (${todayIsoVN.slice(8,10)}/${todayIsoVN.slice(5,7)}) bạn chưa đăng bài giữ chuỗi</span>`;
@@ -6324,12 +6352,11 @@
       $("calMonthTitle").textContent = `tháng ${m} ${y}`;
       const byDay = {};
       state.calMoments.forEach((item) => {
-        const sec = item?.date?._seconds;
-        if (!sec) return;
-        const dt = new Date((sec + 7 * 3600) * 1000);
-        if (dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === m) {
-          const d = dt.getUTCDate();
-          (byDay[d] = byDay[d] || []).push(item);
+        const iso = getMomentDayIsoVN(item);
+        if (!iso) return;
+        const [iy, im, id] = iso.split("-").map(Number);
+        if (iy === y && im === m) {
+          (byDay[id] = byDay[id] || []).push(item);
         }
       });
       const firstDow = new Date(y, m - 1, 1).getDay();
@@ -7179,7 +7206,7 @@
           if (!item) return;
           if ($("sendStage").classList.contains("active")) {
             $("fxDrawerSheet").classList.remove("open");
-            runAiEffect(item.prompt);
+            runAiEffect(item.prompt, item.engine || "kontext", item.transformation || "");
           } else {
             state.pendingAiStyle = state.pendingAiStyle?.id === item.id ? null : item;
             showToast(state.pendingAiStyle ? `Đã hẹn AI: ${item.name} (chụp xong tự rửa)` : "Đã bỏ hẹn AI");
@@ -7857,14 +7884,18 @@
       const q = query.trim().toLowerCase();
       const filtered = COLOR_PRESETS.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.sample_text || "").toLowerCase().includes(q));
       const list = $("capPresetsList");
+      const safeHex = (c, fb) => /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(String(c || "").trim()) ? String(c).trim() : fb;
       const pillsHtml = filtered.map((p) => {
-        const cols = p.colors || [];
-        const bgStyle = cols.length >= 2
-          ? `background:linear-gradient(135deg, ${cols[0]}, ${cols[1]});color:${p.text_color || '#fff'};`
+        const cols = Array.isArray(p.colors) ? p.colors : [];
+        const c0 = cols[0] ? safeHex(cols[0], "") : "";
+        const c1 = cols[1] ? safeHex(cols[1], "") : "";
+        const tc = safeHex(p.text_color, "#ffffff");
+        const bgStyle = (c0 && c1)
+          ? `background:linear-gradient(135deg, ${c0}, ${c1});color:${tc};`
           : `background:rgba(255,255,255,0.1);color:#fff;`;
-        const shortName = p.name.replace(/\s*\([^)]*\)/g, "").trim();
-        const iconStr = (p.sample_icon && !p.sample_icon.includes(".")) ? `${p.sample_icon} ` : "";
-        return `<button class="preset-pill" data-pid="${p.id}" style="${bgStyle}"><span>${iconStr}${shortName}</span></button>`;
+        const shortName = escapeHtmlSafe(String(p.name || "").replace(/\s*\([^)]*\)/g, "").trim());
+        const iconStr = (p.sample_icon && !String(p.sample_icon).includes(".")) ? `${escapeHtmlSafe(p.sample_icon)} ` : "";
+        return `<button class="preset-pill" data-pid="${escapeHtmlSafe(p.id)}" style="${bgStyle}"><span>${iconStr}${shortName}</span></button>`;
       }).join("");
 
       if (!onlyPills || !$("capPresetsPillsWrap")) {
@@ -8553,7 +8584,7 @@
         ctx.font = '700 24px ui-rounded, -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillStyle = pal.c3Text;
         ctx.globalAlpha = 0.55;
-        ctx.fillText("Locket Gold • Share Edition", 540, 1005);
+        ctx.fillText("Locket Gold • Personal Edition", 540, 1005);
         ctx.restore();
       }
       ctx.restore();
@@ -9712,9 +9743,17 @@
           }
           if (Array.isArray(list) && typeof COLOR_PRESETS !== "undefined") {
             const existingIds = new Set(COLOR_PRESETS.map((c) => c.id));
+            const isSafeHex = (c) => /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(String(c || "").trim());
             list.forEach((p) => {
-              if (p && p.id && !existingIds.has(p.id)) {
-                COLOR_PRESETS.push(p);
+              if (p && typeof p.id === "string" && typeof p.name === "string" && !existingIds.has(p.id)) {
+                COLOR_PRESETS.push({
+                  id: String(p.id).slice(0, 80),
+                  name: String(p.name).slice(0, 120),
+                  colors: Array.isArray(p.colors) ? p.colors.filter(isSafeHex).slice(0, 4) : [],
+                  text_color: isSafeHex(p.text_color) ? String(p.text_color).trim() : "#FFFFFF",
+                  sample_icon: typeof p.sample_icon === "string" ? p.sample_icon.slice(0, 24) : "",
+                  sample_text: typeof p.sample_text === "string" ? p.sample_text.slice(0, 160) : ""
+                });
                 existingIds.add(p.id);
               }
             });
@@ -9733,7 +9772,7 @@
       if ($("toolWorkerUrl")) $("toolWorkerUrl").value = WORKER_URL;
       if ($("toolAppSecret")) $("toolAppSecret").value = getAppSecret();
       renderToolsFriendsSelectors();
-      if (!getAppSecret()) { if ($("toolWorkerStatus")) $("toolWorkerStatus").textContent = "⚠️ Chưa nhập APP_SECRET để mở khóa Worker."; }
+      if (!getAppSecret()) { if ($("toolWorkerStatus")) $("toolWorkerStatus").textContent = "⚠️ Chưa nhập APP_SECRET để mở khóa Worker."; return; }
       loadAutoConfigFromWorker();
     }
 
@@ -9742,14 +9781,14 @@
       if ($("scanFriendFilter")) {
         const cur = $("scanFriendFilter").value;
         $("scanFriendFilter").innerHTML = `<option value="">Tất cả bạn bè (${friends.length})</option>` +
-          friends.map((f) => `<option value="${f.uid}">${(f.name || f.username || f.uid).replace(/</g, "&lt;")}</option>`).join("");
+          friends.map((f) => `<option value="${escapeHtmlSafe(f.uid)}">${escapeHtmlSafe(f.name || f.username || f.uid)}</option>`).join("");
         if (cur) $("scanFriendFilter").value = cur;
       }
       if ($("autoWatchFriendsList")) {
         $("autoWatchFriendsList").innerHTML = friends.map((f) => {
-          const nm = (f.name || f.username || f.uid).replace(/</g, "&lt;");
+          const nm = escapeHtmlSafe(f.name || f.username || f.uid);
           return `<label style="font-size:11px;background:rgba(255,255,255,0.08);padding:4px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="checkbox" class="auto-watch-cb" value="${f.uid}" /> ${nm}
+            <input type="checkbox" class="auto-watch-cb" value="${escapeHtmlSafe(f.uid)}" /> ${nm}
           </label>`;
         }).join("") || `<span style="font-size:11px;color:var(--muted);">Chưa tải danh sách bạn bè</span>`;
       }
@@ -9783,9 +9822,9 @@
       $("btnCloseToolsSheet").addEventListener("click", () => $("toolsSheet").classList.remove("open"));
     }
 
-    document.querySelectorAll("#toolsTabs .seg-btn").forEach((btn) => {
+    document.querySelectorAll("#toolsTabs .seg-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#toolsTabs .seg-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("#toolsTabs .seg-tab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const tab = btn.dataset.tooltab;
         ["Auto", "React", "Streak", "Spam"].forEach((k) => {
@@ -9813,7 +9852,7 @@
           const j = await r.json();
           if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
           if (st) st.textContent = "✅ Đã mở khóa & lưu cấu hình Worker cá nhân!";
-          if (!getAppSecret()) { if ($("toolWorkerStatus")) $("toolWorkerStatus").textContent = "⚠️ Chưa nhập APP_SECRET để mở khóa Worker."; }
+          if (!getAppSecret()) { if ($("toolWorkerStatus")) $("toolWorkerStatus").textContent = "⚠️ Chưa nhập APP_SECRET để mở khóa Worker."; return; }
       loadAutoConfigFromWorker();
         } catch (e) {
           if (st) st.textContent = `❌ ${e.message}`;
@@ -9845,7 +9884,7 @@
           const j = await r.json();
           if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
           showToast("✅ Đã lưu cấu hình Auto 24/7!");
-          if (!getAppSecret()) { if ($("toolWorkerStatus")) $("toolWorkerStatus").textContent = "⚠️ Chưa nhập APP_SECRET để mở khóa Worker."; }
+          if (!getAppSecret()) { if ($("toolWorkerStatus")) $("toolWorkerStatus").textContent = "⚠️ Chưa nhập APP_SECRET để mở khóa Worker."; return; }
       loadAutoConfigFromWorker();
         } catch (e) {
           showToast(`❌ ${e.message}`);
@@ -9893,16 +9932,14 @@
       for (const r of rows) {
         const doc = r.document;
         if (!doc || !doc.fields) continue;
-        const f = doc.fields;
-        const docId = String(doc.name || "").split("/").pop() || "";
-        const momentUid = f.canonical_uid?.stringValue || docId;
-        const userUid = f.user?.stringValue || "";
-        const thumb = f.thumbnail_url?.stringValue || "";
-        let tsMs = 0;
-        const dt = f.date;
-        if (dt?.timestampValue) tsMs = Date.parse(dt.timestampValue) || 0;
-        else if (dt?.mapValue?.fields?._seconds?.integerValue) tsMs = Number(dt.mapValue.fields._seconds.integerValue) * 1000;
-        if (momentUid && tsMs > 0) out.push({ momentUid, userUid, thumb, tsMs });
+        const parsed = parseFirestoreMomentDoc(doc);
+        const momentUid = parsed.canonical_uid || parsed.uid || "";
+        const userUid = parsed.user || "";
+        const thumb = replaceFirebaseWithCDN(parsed.thumbnail_url || parsed.image_url || "");
+        const tsSec = parsed?.date?._seconds || (typeof parsed?.date === "string" ? Math.floor(Date.parse(parsed.date) / 1000) : 0);
+        const tsMs = tsSec > 0 ? tsSec * 1000 : 0;
+        const effectiveDayIso = getMomentDayIsoVN(parsed);
+        if (momentUid && tsMs > 0) out.push({ momentUid, userUid, thumb, tsMs, effectiveDayIso });
       }
       return out;
     }
@@ -9925,7 +9962,7 @@
           if (sum) sum.textContent = `✅ Tìm thấy ${scannedMomentsCache.length} ảnh phù hợp`;
           if (thumbs) {
             thumbs.innerHTML = scannedMomentsCache.slice(0, 6).map((m) =>
-              `<img src="${m.thumb}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#222;" />`
+              `<img src="${safeImgUrl(m.thumb)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#222;" />`
             ).join("");
           }
         } catch (e) {
@@ -9937,25 +9974,32 @@
     if ($("btnExecuteBatchReact")) {
       $("btnExecuteBatchReact").addEventListener("click", async () => {
         if (!scannedMomentsCache.length) { showToast("Bấm Quét Feed trước đã!"); return; }
-        const emoji = ($("batchEmojiInput")?.value || "😍😱🔥").trim() || "😍😱🔥";
-        const intensity = Math.max(0, Math.min(999, Number($("batchIntensityInput")?.value ?? 999)));
-        const burst = Math.max(1, Math.min(50, Number($("batchBurstInput")?.value ?? 15)));
-        const prog = $("batchReactProgress");
-        let done = 0;
-        for (const item of scannedMomentsCache) {
-          for (let b = 0; b < burst; b++) {
-            await callRpc("reactToMoment", {
-              moment_uid: item.momentUid,
-              reaction: emoji,
-              intensity: { "@type": "type.googleapis.com/google.protobuf.Int64Value", value: String(intensity) },
-              from_memory: false
-            }).catch(() => {});
+        const btn = $("btnExecuteBatchReact");
+        btn.disabled = true;
+        try {
+          const emoji = ($("batchEmojiInput")?.value || "😍😱🔥").trim() || "😍😱🔥";
+          const intensity = Math.max(0, Math.min(999, Number($("batchIntensityInput")?.value ?? 999)));
+          const burst = Math.max(1, Math.min(50, Number($("batchBurstInput")?.value ?? 15)));
+          const prog = $("batchReactProgress");
+          let done = 0;
+          for (const item of scannedMomentsCache) {
+            for (let b = 0; b < burst; b++) {
+              await callRpc("reactToMoment", {
+                moment_uid: item.momentUid,
+                reaction: emoji,
+                intensity: { "@type": "type.googleapis.com/google.protobuf.Int64Value", value: String(intensity) },
+                from_memory: false
+              }).catch(() => {});
+              if (b < burst - 1) await new Promise((r) => setTimeout(r, 120));
+            }
+            done++;
+            if (prog) prog.textContent = `🔥 Đang bắn ${emoji} (${burst}x): ${done}/${scannedMomentsCache.length} ảnh...`;
           }
-          done++;
-          if (prog) prog.textContent = `🔥 Đang bắn ${emoji} (${burst}x): ${done}/${scannedMomentsCache.length} ảnh...`;
+          if (prog) prog.textContent = `✅ Hoàn tất bắn ${done} ảnh (${done * burst} lượt)!`;
+          showToast("✅ Đã bắn Emoji hàng loạt xong!");
+        } finally {
+          btn.disabled = false;
         }
-        if (prog) prog.textContent = `✅ Hoàn tất bắn ${done} ảnh (${done * burst} lượt)!`;
-        showToast("✅ Đã bắn Emoji hàng loạt xong!");
       });
     }
 
@@ -9968,6 +10012,7 @@
           const entries = await fetchPersonalHistoryEntries(300);
           const ownDays = new Set();
           entries.filter((e) => e.userUid === state.session?.uid).forEach((e) => {
+            if (e.effectiveDayIso) ownDays.add(e.effectiveDayIso);
             const vn = new Date(e.tsMs + 7 * 3600 * 1000);
             ownDays.add(vn.toISOString().slice(0, 10));
           });
@@ -9993,41 +10038,46 @@
       $("btnSubmitStreakRecovery").addEventListener("click", async () => {
         const dateStr = ($("recoverStreakDate")?.value || "").trim();
         const statusEl = $("recoverStreakStatus");
+        const btn = $("btnSubmitStreakRecovery");
         if (!dateStr) { showToast("Chọn ngày cần khôi phục!"); return; }
         const yyyymmdd = dateStr.replace(/-/g, "");
+        btn.disabled = true;
         if (statusEl) statusEl.textContent = "⏳ Đang chuẩn bị ảnh & đăng khôi phục chuỗi...";
         try {
           const tok = await ensureValidToken();
           if (!state.session?.uid || !tok) throw new Error("Cần đăng nhập trước!");
-          let thumbUrl = "";
           const imgUrlInput = ($("recoverStreakImgUrl")?.value || "").trim();
-          const imgRes = await fetch(`${WORKER_URL}/img-proxy?url=${encodeURIComponent(imgUrlInput)}&secret=${encodeURIComponent(getAppSecret())}`);
-          if (!imgRes.ok) throw new Error("Không tải được ảnh khôi phục chuỗi");
-          const blob = await imgRes.blob();
-          const fileName = `${Math.random().toString(36).slice(2, 12)}.webp`;
-          const initRes = await fetch(`${WORKER_URL}/storage/init`, {
-            method: "POST",
-            headers: { "Authorization": `Bearer ${tok}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ userUid: state.session?.uid, fileName, contentType: blob.type || "image/webp", contentLength: blob.size, isVideo: false })
+          let rawBlob = null;
+          if (!imgUrlInput && state.capturedBlob && !state.isVideo) {
+            rawBlob = state.capturedBlob;
+          } else {
+            if (!imgUrlInput) throw new Error("Nhập link ảnh hoặc chụp 1 ảnh trong Studio trước!");
+            const imgRes = await fetch(`${WORKER_URL}/img-proxy?url=${encodeURIComponent(imgUrlInput)}&secret=${encodeURIComponent(getAppSecret())}`);
+            if (!imgRes.ok) throw new Error(`Không tải được ảnh khôi phục (${imgRes.status})`);
+            rawBlob = await imgRes.blob();
+          }
+          const jpgBlob = await new Promise((resolve, reject) => {
+            const u = URL.createObjectURL(rawBlob);
+            const im = new Image();
+            im.onload = () => {
+              const s = Math.min(im.width, im.height);
+              const c = document.createElement("canvas");
+              c.width = 1080; c.height = 1080;
+              c.getContext("2d").drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 1080, 1080);
+              URL.revokeObjectURL(u);
+              c.toBlob((b) => b ? resolve(b) : reject(new Error("Lỗi chuyển ảnh sang JPEG")), "image/jpeg", 0.88);
+            };
+            im.onerror = () => { URL.revokeObjectURL(u); reject(new Error("Ảnh khôi phục không hợp lệ")); };
+            im.src = u;
           });
-          const initData = await initRes.json();
-          if (!initRes.ok || !initData.uploadUrl) throw new Error(initData.error || "Storage init lỗi");
-          const upRes = await fetch(`${WORKER_URL}/storage/upload`, {
-            method: "PUT",
-            headers: { "Authorization": `Bearer ${tok}`, "X-Upload-Url": initData.uploadUrl, "X-Content-Type": blob.type || "image/webp" },
-            body: blob
-          });
-          const upData = await upRes.json();
-          const dlTok = String(upData.downloadTokens || "").split(",")[0];
-          if (!upRes.ok || !dlTok) throw new Error("Upload ảnh lên Locket thất bại");
-          thumbUrl = `${initData.baseStorage}/${initData.encodedName}?alt=media&token=${dlTok}`;
-
+          const thumbUrl = await uploadBlobToStorage(jpgBlob, false);
           const streakNum = String((state.calStreak || 0) + 1);
           await callRpc("postMomentV2", {
             thumbnail_url: thumbUrl,
             recipients: [],
             sent_to_all: true,
             sent_to_self_only: false,
+            streak_recovery_yyyymmdd: yyyymmdd,
             md5: `recover_${Date.now()}`,
             overlays: [{
               overlay_type: "caption",
@@ -10038,6 +10088,7 @@
                 icon: { color: "#00000099", data: "flame.fill", type: "sf_symbol" },
                 text_color: "#00000099",
                 type: "streak_recovery",
+                max_lines: { "@type": "type.googleapis.com/google.protobuf.Int64Value", value: "1" },
                 background: { colors: ["#FFD25F", "#EAA900"] }
               }
             }]
@@ -10045,7 +10096,9 @@
           if (statusEl) statusEl.textContent = `✅ Đã gửi khôi phục chuỗi ngày ${dateStr} (${yyyymmdd})!`;
           showToast("✅ Khôi phục chuỗi thành công!");
         } catch (e) {
-          if (statusEl) statusEl.textContent = `❌ ${e.message}`;
+          if (statusEl) statusEl.textContent = `❌ ${formatErr(e)}`;
+        } finally {
+          btn.disabled = false;
         }
       });
     }
@@ -10078,8 +10131,8 @@
         if (listEl) {
           listEl.innerHTML = spamRequestsCache.map((r) =>
             `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(255,255,255,0.06);border-radius:10px;font-size:12px;">
-              <span>UID: ${r.uid}</span>
-              <span style="color:var(--muted);font-size:10px;">${r.date.slice(0, 10)}</span>
+              <span>UID: ${escapeHtmlSafe(r.uid)}</span>
+              <span style="color:var(--muted);font-size:10px;">${escapeHtmlSafe(r.date.slice(0, 10))}</span>
             </div>`
           ).join("") || `<div style="font-size:12px;color:var(--muted);">Không có lời mời rác nào!</div>`;
         }
